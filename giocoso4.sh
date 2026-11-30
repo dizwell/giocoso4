@@ -109,10 +109,19 @@ trap exit_program TERM      # Trap to quit nicely if the terminal is closed by c
 trap exit_program SIGHUP    # Same thing, different signal
 trap exit_program INT       # Trap to prevent Ctrl+C from working
 
+# The menus run as one loop, not by calling themselves: a menu choice sets MENUNEXT to the menu to show next and leaves
+# its own loop, and this loop then draws that menu. So however long Giocoso runs, the menus never nest inside each other.
+# Leaving a menu without setting MENUNEXT (quitting) ends the loop.
 function gmenuoptions {
-tput civis
-source "$CONFDIR/bin/giomenudraw.sh"
-source "$CONFDIR/bin/giomenuoptions.sh"
+local _gmenu="$1"
+while true; do
+  MENUNEXT=""
+  tput civis
+  source "$CONFDIR/bin/giomenudraw.sh" "$_gmenu"
+  source "$CONFDIR/bin/giomenuoptions.sh" "$_gmenu"
+  [[ -z $MENUNEXT ]] && break
+  _gmenu=$MENUNEXT
+done
 }
 
 function clearscreen {

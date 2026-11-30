@@ -140,4 +140,4 @@ done
 
 rm -f "$CONFDIR/tmp/sqlreport.txt" 2>/dev/null
 rm -f "$CONFDIR/tmp/rpterror.html" 2>/dev/null
-clear; gmenuoptions reports
+clear                                 # The Reports menu is shown again by the menu that ran this report

@@ -49,22 +49,22 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
         option="$seq"
       fi
       case $option in
-		" ") FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioglobresume.sh"; gmenuoptions play; fi;;
-        "" ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" default; gmenuoptions play; fi;;
-        1 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" default; gmenuoptions play; fi;;
-        2 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" filter; gmenuoptions play; fi;;
-        3 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" direct; gmenuoptions play; fi;;
-        4 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" sql; gmenuoptions play; fi;;
-        5 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" playlist; gmenuoptions play; fi;;
-        6 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioglobresume.sh"; gmenuoptions play; fi;;
-		7 ) source "$CONFDIR/bin/gioqrydel.sh"; gmenuoptions play;;
-        P|p ) clear; gmenuoptions play;;
-        D|d ) clear; gmenuoptions database;;
-        R|r ) clear; gmenuoptions reports;;
-        A|a ) clear; gmenuoptions admin;;
+		" ") FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioglobresume.sh"; { MENUNEXT=play; break; }; fi;;
+        "" ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" default; { MENUNEXT=play; break; }; fi;;
+        1 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" default; { MENUNEXT=play; break; }; fi;;
+        2 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" filter; { MENUNEXT=play; break; }; fi;;
+        3 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" direct; { MENUNEXT=play; break; }; fi;;
+        4 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" sql; { MENUNEXT=play; break; }; fi;;
+        5 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioplay.sh" playlist; { MENUNEXT=play; break; }; fi;;
+        6 ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 ]]; then source "$CONFDIR/bin/gioglobresume.sh"; { MENUNEXT=play; break; }; fi;;
+		7 ) source "$CONFDIR/bin/gioqrydel.sh"; { MENUNEXT=play; break; };;
+        P|p ) clear; { MENUNEXT=play; break; };;
+        D|d ) clear; { MENUNEXT=database; break; };;
+        R|r ) clear; { MENUNEXT=reports; break; };;
+        A|a ) clear; { MENUNEXT=admin; break; };;
         Q|q|X|x ) option=q; clear; tput cvvis; reset;;
-        $'\e[D') gmenuoptions quit;;
-        $'\e[C') gmenuoptions database;;
+        $'\e[D') { MENUNEXT=quit; break; };;
+        $'\e[C') { MENUNEXT=database; break; };;
       esac
     done
   elif [[ $1 == play && $FFMPEGCOUNT -ne 0 ]]; then
@@ -90,13 +90,13 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
       option="$seq"
     fi
     case $option in
-      P|p ) clear; gmenuoptions play;;
-      D|d ) clear; gmenuoptions database;;
-      R|r ) clear; gmenuoptions reports;;
-      A|a ) clear; gmenuoptions admin;;
+      P|p ) clear; { MENUNEXT=play; break; };;
+      D|d ) clear; { MENUNEXT=database; break; };;
+      R|r ) clear; { MENUNEXT=reports; break; };;
+      A|a ) clear; { MENUNEXT=admin; break; };;
       Q|q|X|x ) option=q; clear; tput cvvis; reset;;
-      $'\e[D') gmenuoptions quit;;
-      $'\e[C') gmenuoptions database;;
+      $'\e[D') { MENUNEXT=quit; break; };;
+      $'\e[C') { MENUNEXT=database; break; };;
     esac
   done 
   elif [[ $1 == database ]]; then
@@ -130,28 +130,28 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
         option="$seq"
       fi
       case $option in
-      "" ) source "$CONFDIR/bin/giorefreshdb.sh" NODIR fast; gmenuoptions database;;      # Enter does what item 1 does, as on the other menus
-      1 ) source "$CONFDIR/bin/giorefreshdb.sh" NODIR fast; gmenuoptions database;;
-      2 ) source "$CONFDIR/bin/giorefreshdb.sh" NODIR full; gmenuoptions database;;
-      3 ) source "$CONFDIR/bin/giobkpdb.sh" move; gmenuoptions database;;
-      4 ) source "$CONFDIR/bin/giobkpdb.sh" backup; gmenuoptions database;;
-      5 ) source "$CONFDIR/bin/giobkpdb.sh" restore; gmenuoptions database;;
-      6 ) source "$CONFDIR/bin/gioretnote.sh" view_any; gmenuoptions database;;
+      "" ) source "$CONFDIR/bin/giorefreshdb.sh" NODIR fast; { MENUNEXT=database; break; };;      # Enter does what item 1 does, as on the other menus
+      1 ) source "$CONFDIR/bin/giorefreshdb.sh" NODIR fast; { MENUNEXT=database; break; };;
+      2 ) source "$CONFDIR/bin/giorefreshdb.sh" NODIR full; { MENUNEXT=database; break; };;
+      3 ) source "$CONFDIR/bin/giobkpdb.sh" move; { MENUNEXT=database; break; };;
+      4 ) source "$CONFDIR/bin/giobkpdb.sh" backup; { MENUNEXT=database; break; };;
+      5 ) source "$CONFDIR/bin/giobkpdb.sh" restore; { MENUNEXT=database; break; };;
+      6 ) source "$CONFDIR/bin/gioretnote.sh" view_any; { MENUNEXT=database; break; };;
 	  7 ) dialog --backtitle "Giocoso Pauses" --yesno "Clear ALL paused recordings?\n\nThis cannot be undone." 9 60
           if [[ $? -eq 0 ]]; then
             "${PROCONN[@]}" -e "delete from global_pauses"
             dialog --stdout --backtitle "Giocoso Pauses" --msgbox "All recording pauses have now been cleared." 8 80
           fi
-          gmenuoptions database;;
-	  8 ) source "$CONFDIR/bin/giophoneme.sh" user; gmenuoptions database;;
-  	  9 ) if [[ $(whoami) == "hjr" ]]; then source "$CONFDIR/bin/giophoneme.sh" global; gmenuoptions database; fi;;
-      P|p ) clear; gmenuoptions play;;
-      D|d ) clear; gmenuoptions database;;
-      R|r ) clear; gmenuoptions reports;;
-      A|a ) clear; gmenuoptions admin;;
+          { MENUNEXT=database; break; };;
+	  8 ) source "$CONFDIR/bin/giophoneme.sh" user; { MENUNEXT=database; break; };;
+  	  9 ) if [[ $(whoami) == "hjr" ]]; then source "$CONFDIR/bin/giophoneme.sh" global; { MENUNEXT=database; break; }; fi;;
+      P|p ) clear; { MENUNEXT=play; break; };;
+      D|d ) clear; { MENUNEXT=database; break; };;
+      R|r ) clear; { MENUNEXT=reports; break; };;
+      A|a ) clear; { MENUNEXT=admin; break; };;
       Q|q|X|x ) option=q; clear; tput cvvis; reset;;
-      $'\e[D') gmenuoptions play;;
-      $'\e[C') gmenuoptions reports;;
+      $'\e[D') { MENUNEXT=play; break; };;
+      $'\e[C') { MENUNEXT=reports; break; };;
       esac
     done
     
@@ -186,15 +186,15 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
         option="$seq"
       fi
     case $option in
-     "" ) source "$CONFDIR/bin/giorptaggstats.sh"; gmenuoptions reports;;
-      1 ) source "$CONFDIR/bin/giorptaggstats.sh"; gmenuoptions reports;;
-	  2 ) source "$CONFDIR/bin/giorptadvsql.sh"; gmenuoptions reports;;
-	  3 ) source "$CONFDIR/bin/giorptlastplayed.sh" composer; gmenuoptions reports;;
-	  4 ) source "$CONFDIR/bin/giorptlastplayed.sh" composition; gmenuoptions reports;;
-      5 ) source "$CONFDIR/bin/giorpttopcomp.sh"; gmenuoptions reports;;
-      6 ) source "$CONFDIR/bin/giorptdevos.sh"; gmenuoptions reports;;
-	  7 ) source "$CONFDIR/bin/giorptplayhist.sh"; gmenuoptions reports;;
-	  8 ) source "$CONFDIR/bin/giorptallrecs.sh"; gmenuoptions reports;;
+     "" ) source "$CONFDIR/bin/giorptaggstats.sh"; { MENUNEXT=reports; break; };;
+      1 ) source "$CONFDIR/bin/giorptaggstats.sh"; { MENUNEXT=reports; break; };;
+	  2 ) source "$CONFDIR/bin/giorptadvsql.sh"; { MENUNEXT=reports; break; };;
+	  3 ) source "$CONFDIR/bin/giorptlastplayed.sh" composer; { MENUNEXT=reports; break; };;
+	  4 ) source "$CONFDIR/bin/giorptlastplayed.sh" composition; { MENUNEXT=reports; break; };;
+      5 ) source "$CONFDIR/bin/giorpttopcomp.sh"; { MENUNEXT=reports; break; };;
+      6 ) source "$CONFDIR/bin/giorptdevos.sh"; { MENUNEXT=reports; break; };;
+	  7 ) source "$CONFDIR/bin/giorptplayhist.sh"; { MENUNEXT=reports; break; };;
+	  8 ) source "$CONFDIR/bin/giorptallrecs.sh"; { MENUNEXT=reports; break; };;
 	  9 ) "${PROCONN[@]}" -e "select * from global_plays order by composer" 2>/dev/null | $SEDPROG 's/\t/|/g' > "$CONFDIR/txt/export_plays.csv"
 	            PLAYSTAT=("${PIPESTATUS[@]}")
 	            "${PROCONN[@]}" -e "select * from global_recordings order by composer" 2>/dev/null | $SEDPROG 's/\t/|/g' > "$CONFDIR/txt/export_recordings.csv"
@@ -205,14 +205,14 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
 	              rm -f "$CONFDIR/txt/export_plays.csv" "$CONFDIR/txt/export_recordings.csv"
 	              dialog --backtitle "Report Plays & Recordings to CSV" --title " Export to CSV Failed " --msgbox "\nThe export did not complete.\n\nPlease check that the database is running and that you can write to: \n\n    $CONFDIR/txt/" 14 80
 	            fi
-	            gmenuoptions reports;;
-    P|p ) clear; gmenuoptions play;;
-    D|d ) clear; gmenuoptions database;;
-    R|r ) clear; gmenuoptions reports;;
-    A|a ) clear; gmenuoptions admin;;
+	            { MENUNEXT=reports; break; };;
+    P|p ) clear; { MENUNEXT=play; break; };;
+    D|d ) clear; { MENUNEXT=database; break; };;
+    R|r ) clear; { MENUNEXT=reports; break; };;
+    A|a ) clear; { MENUNEXT=admin; break; };;
     Q|q|X|x ) option=q; clear; tput cvvis; reset;;
-    $'\e[D') gmenuoptions database;;
-    $'\e[C') gmenuoptions admin;;
+    $'\e[D') { MENUNEXT=database; break; };;
+    $'\e[C') { MENUNEXT=admin; break; };;
     esac
   done
   
@@ -247,10 +247,10 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
       option="$seq"
     fi
     case $option in
-      1 ) source "$CONFDIR/bin/gioconfconstruct.sh"; sleep .5; parse_config; gmenuoptions admin;;
-      2 ) source "$CONFDIR/bin/gioexcludes.sh"; gmenuoptions admin;;
-      3 ) source "$CONFDIR/bin/gioexempts.sh"; gmenuoptions admin;;
-	  4 ) source "$CONFDIR/bin/giorptexcludes.sh"; gmenuoptions admin;;
+      1 ) source "$CONFDIR/bin/gioconfconstruct.sh"; sleep .5; parse_config; { MENUNEXT=admin; break; };;
+      2 ) source "$CONFDIR/bin/gioexcludes.sh"; { MENUNEXT=admin; break; };;
+      3 ) source "$CONFDIR/bin/gioexempts.sh"; { MENUNEXT=admin; break; };;
+	  4 ) source "$CONFDIR/bin/giorptexcludes.sh"; { MENUNEXT=admin; break; };;
       5 ) if [[ ! -d "$CONFDIR/tmp" ]]; then mkdir -p "$CONFDIR/tmp"; fi
           if [[ ! -s "$CONFDIR/tmp/license.txt" ]]; then
             for attempt in {1..5}; do
@@ -269,8 +269,8 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
             rm -f "$CONFDIR/tmp/license.txt"
             dialog --backtitle "Giocoso GPL v2 Software Licence" --msgbox "\nThe licence text could not be downloaded. Please check your internet connection and try again." 9 70
           fi
-          gmenuoptions admin ;;
-		  6 ) source "$CONFDIR/bin/gioaudtst.sh"; gmenuoptions admin;;
+          { MENUNEXT=admin; break; } ;;
+		  6 ) source "$CONFDIR/bin/gioaudtst.sh"; { MENUNEXT=admin; break; };;
       7 ) if [[ $(uname -a) == *"Darwin"* ]]; then
 	        PULSEPID=$(pgrep pulseaudio)
 		  else
@@ -280,16 +280,16 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
 			sudo kill -9 $PULSEPID
 			sleep 5
 		  fi
-		  gmenuoptions admin;; 
-      8 ) source "$CONFDIR/bin/giocolour.sh"; gmenuoptions admin;;
-      9 ) check_new_version; gmenuoptions admin;;
-      P|p ) clear; gmenuoptions play;;
-      D|d ) clear; gmenuoptions database;;
-      R|r ) clear; gmenuoptions reports;;
-      A|a ) clear; gmenuoptions admin;;
+		  { MENUNEXT=admin; break; };; 
+      8 ) source "$CONFDIR/bin/giocolour.sh"; { MENUNEXT=admin; break; };;
+      9 ) check_new_version; { MENUNEXT=admin; break; };;
+      P|p ) clear; { MENUNEXT=play; break; };;
+      D|d ) clear; { MENUNEXT=database; break; };;
+      R|r ) clear; { MENUNEXT=reports; break; };;
+      A|a ) clear; { MENUNEXT=admin; break; };;
   Q|q|X|x ) option=q; clear; tput cvvis; reset;;
-   $'\e[D') gmenuoptions reports;;
-   $'\e[C') gmenuoptions quit;;
+   $'\e[D') { MENUNEXT=reports; break; };;
+   $'\e[C') { MENUNEXT=quit; break; };;
     esac
   done
 
@@ -314,13 +314,13 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
       fi
     case $option in
       ""  ) exit_program ;;
-      P|p ) clear; gmenuoptions play;;
-      D|d ) clear; gmenuoptions database;;
-      R|r ) clear; gmenuoptions reports;;
-      A|a ) clear; gmenuoptions admin;;
+      P|p ) clear; { MENUNEXT=play; break; };;
+      D|d ) clear; { MENUNEXT=database; break; };;
+      R|r ) clear; { MENUNEXT=reports; break; };;
+      A|a ) clear; { MENUNEXT=admin; break; };;
       Q|q|X|x ) option=q; clear; tput cvvis; reset;;
-      $'\e[D') gmenuoptions admin;;
-      $'\e[C') gmenuoptions play;;
+      $'\e[D') { MENUNEXT=admin; break; };;
+      $'\e[C') { MENUNEXT=play; break; };;
       esac
     done
     
@@ -413,19 +413,19 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
       tput cup 25 25; tput civis
       if ! read -t 2 -n 1 -s -r option; then          # No key within 2 seconds: has what's playing changed?
         mgsig
-        [[ $REPLY != "$MGSIG_THEN" ]] && gmenuoptions minig
+        [[ $REPLY != "$MGSIG_THEN" ]] && { MENUNEXT=minig; break; }
         continue
       fi
       case $option in
-         p|P ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 && ! -f $CONFDIR/txt/searchfilter.txt ]]; then source "$CONFDIR/bin/giomplay.sh"; gmenuoptions minig; fi;;
-         f|F ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 && ! -f $CONFDIR/txt/searchfilter.txt ]]; then source "$CONFDIR/bin/giominifilter.sh"; gmenuoptions minig; fi;;
-         1 ) source "$CONFDIR/bin/giominip.sh"; gmenuoptions minig;;
-         2 ) source "$CONFDIR/bin/giopsink.sh"; gmenuoptions minig;;
-         3 ) gmenuoptions minig;;
-       a|A ) source "$CONFDIR/bin/giocontrol.sh" autostop; gmenuoptions minig;;
-       t|T ) source "$CONFDIR/bin/giocontrol.sh" terminate; gmenuoptions minig;;
-       s|S ) source "$CONFDIR/bin/giocontrol.sh" skip; gmenuoptions minig;;
-       r|R ) source "$CONFDIR/bin/giocontrol.sh" repeat; gmenuoptions minig;;
+         p|P ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 && ! -f $CONFDIR/txt/searchfilter.txt ]]; then source "$CONFDIR/bin/giomplay.sh"; { MENUNEXT=minig; break; }; fi;;
+         f|F ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 && ! -f $CONFDIR/txt/searchfilter.txt ]]; then source "$CONFDIR/bin/giominifilter.sh"; { MENUNEXT=minig; break; }; fi;;
+         1 ) source "$CONFDIR/bin/giominip.sh"; { MENUNEXT=minig; break; };;
+         2 ) source "$CONFDIR/bin/giopsink.sh"; { MENUNEXT=minig; break; };;
+         3 ) { MENUNEXT=minig; break; };;
+       a|A ) source "$CONFDIR/bin/giocontrol.sh" autostop; { MENUNEXT=minig; break; };;
+       t|T ) source "$CONFDIR/bin/giocontrol.sh" terminate; { MENUNEXT=minig; break; };;
+       s|S ) source "$CONFDIR/bin/giocontrol.sh" skip; { MENUNEXT=minig; break; };;
+       r|R ) source "$CONFDIR/bin/giocontrol.sh" repeat; { MENUNEXT=minig; break; };;
    Q|q|X|x ) clear; tput cvvis; exit 0;;
       esac
     done
