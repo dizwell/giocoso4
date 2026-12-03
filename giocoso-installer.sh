@@ -605,7 +605,21 @@ if [[ "$response" == [Yy]* ]]; then
   sudo rm -f "$BINDIR/giocoso4.sh" "$BINDIR/giocoso" 2>/dev/null
   sudo ln -s "$NEWCONF/giocoso4.sh" "$BINDIR/giocoso4.sh"
   sudo ln -s "$NEWCONF/giocoso4.sh" "$BINDIR/giocoso"
-  sudo sh -c 'printf "#!/usr/bin/env bash\ngiocoso --play\n" >'"$BINDIR/minig"; sudo chmod +x "$BINDIR/minig"
+  # Under WSL (Linux on Windows), 'giocoso' opens the program in its own WezTerm window, with its WezTerm settings, and hands
+  # the prompt straight back. 'giocoso4.sh' still runs it in the current terminal (Windows Terminal, for example)
+  if grep -qi microsoft /proc/version 2>/dev/null; then
+    sudo rm -f "$BINDIR/giocoso"
+    sudo tee "$BINDIR/giocoso" >/dev/null << 'EOF'
+#!/usr/bin/env bash
+if command -v wezterm >/dev/null 2>&1; then
+  nohup wezterm --config-file "$HOME/.giocoso.lua" start --class giocoso -- giocoso4.sh "$@" >/dev/null 2>&1 &
+else
+  exec giocoso4.sh "$@"
+fi
+EOF
+    sudo chmod +x "$BINDIR/giocoso"
+  fi
+  sudo sh -c 'printf "#!/usr/bin/env bash\ngiocoso4.sh --play\n" >'"$BINDIR/minig"; sudo chmod +x "$BINDIR/minig"
   
   # 4. Call giooscheck.sh and get packages installed
   # -----------------------------------------------------
