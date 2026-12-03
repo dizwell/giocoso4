@@ -264,7 +264,7 @@ function start_playback {
 # This bit does the actual playing of the virtual playlist, adding one second of silence on to the end, to ensure the playback completes properly.
 PLAY_OFFSET=0
 PLAYSTART_CLOCKTIME=$(date +%s)
-touch "$CONFDIR/txt/nowplaying.txt"
+printf '%s\n' "$PWD" > "$CONFDIR/txt/nowplaying.txt"     # Marks a play in progress, and records its folder for get_rechash
 if [[ $DIRECT_PLAY -eq 1 ]]; then trap '' SIGHUP; fi    # minig: ffmpeg and gawk inherit this, so a dropped connection doesn't stop the music
     
 if [[ $(uname -a) == *"Darwin"* ]]; then

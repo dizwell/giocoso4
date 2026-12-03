@@ -6,9 +6,13 @@
 #
 ####################################################################
 function get_rechash {
-local FLACFILE ALBUM COMPOSER                       # Scratch values only: don't leak into (or overwrite) the caller's variables
+local FLACFILE ALBUM COMPOSER PLAYINGDIR=""        # Scratch values only: don't leak into (or overwrite) the caller's variables
 RECHASHVALUE=""                                     # The one deliberate output: callers read this afterwards
-FLACFILE=$(find "$PWD" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+# The playing recording's folder is recorded in nowplaying.txt, so minig (which runs from some other folder) finds the
+# same recording as the main player does; without it, fall back to the current folder
+[[ -s $CONFDIR/txt/nowplaying.txt ]] && read -r PLAYINGDIR < "$CONFDIR/txt/nowplaying.txt"
+[[ -n $PLAYINGDIR && -d $PLAYINGDIR ]] || PLAYINGDIR=$PWD
+FLACFILE=$(find "$PLAYINGDIR" -maxdepth 1 -name "*.flac" | sort | head -n 1)
 [[ -n $FLACFILE ]] || return 1
 ALBUM=$($METAFLAC $UTFCHARS --show-tag=Album "$FLACFILE" | $SEDPROG 's/.*=//g' 2>/dev/null)
 COMPOSER=$($METAFLAC $UTFCHARS --show-tag=Artist "$FLACFILE" | $SEDPROG 's/.*=//g' 2>/dev/null)

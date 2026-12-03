@@ -188,7 +188,7 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
   
   # This bit does the actual playing of the virtual playlist, adding one second of silence on to the end, to ensure the playback completes properly.
   PLAYSTART_CLOCKTIME=$(date +%s)
-  touch "$CONFDIR/txt/nowplaying.txt"
+  printf '%s\n' "$PWD" > "$CONFDIR/txt/nowplaying.txt"     # Marks a play in progress, and records its folder for get_rechash
   sleep 1 # Just to give things time to catch up
   
   if [[ $(uname -a) == *"Darwin"* ]]; then
