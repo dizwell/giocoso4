@@ -334,72 +334,77 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
       tput cup 10 4; echo "X) Exit"
       tput cup 25 4; tput setaf $MAINTEXT; echo -n "Type a menu item: "; tput setaf $SPINNER
     else 
-      tput cup 5 4; tput setaf $MAINTEXT; echo "Music already being played:"; 
-      trim() {
-      local var="$*"
-      var="${var#"${var%%[![:space:]]*}"}"
-      var="${var%"${var##*[![:space:]]}"}"
-      printf '%s' "$var"
-      }
-      if [[ -f "$CONFDIR/txt/mgioplay.txt" ]]; then
-        mapfile -t PLAYLINES < "$CONFDIR/txt/mgioplay.txt"
-        if [[ ${#PLAYLINES[@]} -ge 4 ]]; then
-          # mgioplay.txt holds one Key@Value per line. Read it once and split each line at its FIRST @ (so an @ inside
-          # a title survives), matching the key exactly (so a performer called "Recording..." can't be mistaken for the
-          # Recording line). No cat, grep or awk is started at all.
-          plgline="" plgkey="" plgvalue=""
-          COMPOSER="" RECORDING="" DISTART="" PERFORMERS="" PREVIOUS_PLAYS="" ENDINGAT="" RPGAIN="" LASTPLAY="" RECORDING_YEAR=""
-          for plgline in "${PLAYLINES[@]}"; do
-            plgkey=${plgline%%@*}; plgvalue=${plgline#*@}
-            case $plgkey in
-              "Composer"           ) COMPOSER=$plgvalue;;
-              "Recording"          ) RECORDING=${plgvalue%%(*}; RECORDING_YEAR=${plgvalue: -5:4};;
-              "Distinguishing"     ) DISTART=$plgvalue;;
-              "Performers"         ) PERFORMERS=$plgvalue;;
-              "Previous plays"     ) PREVIOUS_PLAYS=$plgvalue;;
-              "Ending at"          ) ENDINGAT=$plgvalue;;
-              "ReplayGain Applied" ) RPGAIN=$plgvalue;;
-              "LastPlay"           ) LASTPLAY=$plgvalue;;
-            esac
-          done
-          unset plgline plgkey plgvalue
+      if [[ $FFMPEGCOUNT -eq 0 ]]; then                  # Between recordings: the session is running, but nothing is playing yet
+        tput cup 5 4; tput setaf $MAINTEXT; echo "The next play will begin shortly..."
+        footer_line; tput cup 25 4; echo -e "$FOOTER"
+      else
+        tput cup 5 4; tput setaf $MAINTEXT; echo "Music already being played:"; 
+        trim() {
+        local var="$*"
+        var="${var#"${var%%[![:space:]]*}"}"
+        var="${var%"${var##*[![:space:]]}"}"
+        printf '%s' "$var"
+        }
+        if [[ -f "$CONFDIR/txt/mgioplay.txt" ]]; then
+          mapfile -t PLAYLINES < "$CONFDIR/txt/mgioplay.txt"
+          if [[ ${#PLAYLINES[@]} -ge 4 ]]; then
+            # mgioplay.txt holds one Key@Value per line. Read it once and split each line at its FIRST @ (so an @ inside
+            # a title survives), matching the key exactly (so a performer called "Recording..." can't be mistaken for the
+            # Recording line). No cat, grep or awk is started at all.
+            plgline="" plgkey="" plgvalue=""
+            COMPOSER="" RECORDING="" DISTART="" PERFORMERS="" PREVIOUS_PLAYS="" ENDINGAT="" RPGAIN="" LASTPLAY="" RECORDING_YEAR=""
+            for plgline in "${PLAYLINES[@]}"; do
+              plgkey=${plgline%%@*}; plgvalue=${plgline#*@}
+              case $plgkey in
+                "Composer"           ) COMPOSER=$plgvalue;;
+                "Recording"          ) RECORDING=${plgvalue%%(*}; RECORDING_YEAR=${plgvalue: -5:4};;
+                "Distinguishing"     ) DISTART=$plgvalue;;
+                "Performers"         ) PERFORMERS=$plgvalue;;
+                "Previous plays"     ) PREVIOUS_PLAYS=$plgvalue;;
+                "Ending at"          ) ENDINGAT=$plgvalue;;
+                "ReplayGain Applied" ) RPGAIN=$plgvalue;;
+                "LastPlay"           ) LASTPLAY=$plgvalue;;
+              esac
+            done
+            unset plgline plgkey plgvalue
 
-          # Strip the instrument/role brackets from the distinguishing artist, and use the FULL name
-          # to remove it from the performers list. Only then truncate for display.
-          DISTART=$(echo "$DISTART" | awk -F '(' '{print $1}')
+            # Strip the instrument/role brackets from the distinguishing artist, and use the FULL name
+            # to remove it from the performers list. Only then truncate for display.
+            DISTART=$(echo "$DISTART" | awk -F '(' '{print $1}')
 
-          PERFORMERS=$($SEDPROG -e 's/([^()]*)//g' <<< "$PERFORMERS" 2>/dev/null)
-          PERFORMERS=${PERFORMERS//"$DISTART"/}
-          PERFORMERS=${PERFORMERS//,  , /, }
-          PERFORMERS=$(trim "$PERFORMERS")
-          [[ "${PERFORMERS: -1}" == "," ]] && PERFORMERS="${PERFORMERS:: -1}"
-          [[ "${PERFORMERS:0:2}" == ", " ]] && PERFORMERS="${PERFORMERS:2:99}"
+            PERFORMERS=$($SEDPROG -e 's/([^()]*)//g' <<< "$PERFORMERS" 2>/dev/null)
+            PERFORMERS=${PERFORMERS//"$DISTART"/}
+            PERFORMERS=${PERFORMERS//,  , /, }
+            PERFORMERS=$(trim "$PERFORMERS")
+            [[ "${PERFORMERS: -1}" == "," ]] && PERFORMERS="${PERFORMERS:: -1}"
+            [[ "${PERFORMERS:0:2}" == ", " ]] && PERFORMERS="${PERFORMERS:2:99}"
 
-          # Truncate if needed
-          [[ ${#COMPOSER} -ge 44 ]] && COMPOSER="${COMPOSER:0:43}…"
-          [[ ${#RECORDING} -ge 44 ]] && RECORDING="${RECORDING:0:43}…"
-          [[ ${#DISTART} -ge 44 ]] && DISTART="${DISTART:0:43}…"
-          [[ ${#PERFORMERS} -ge 44 ]] && PERFORMERS=$(printf '%s' "$PERFORMERS" | awk '{print substr($0,1,43)}') && PERFORMERS="$PERFORMERS"$'\u2026'
+            # Truncate if needed
+            [[ ${#COMPOSER} -ge 44 ]] && COMPOSER="${COMPOSER:0:43}…"
+            [[ ${#RECORDING} -ge 44 ]] && RECORDING="${RECORDING:0:43}…"
+            [[ ${#DISTART} -ge 44 ]] && DISTART="${DISTART:0:43}…"
+            [[ ${#PERFORMERS} -ge 44 ]] && PERFORMERS=$(printf '%s' "$PERFORMERS" | awk '{print substr($0,1,43)}') && PERFORMERS="$PERFORMERS"$'\u2026'
 
-          NUM='^[0-9]+$'
-          if [[ -z $RECORDING_YEAR ]] || [[ ! $RECORDING_YEAR =~ $NUM ]]; then
-            RECORDING_YEAR="?"
-          fi
+            NUM='^[0-9]+$'
+            if [[ -z $RECORDING_YEAR ]] || [[ ! $RECORDING_YEAR =~ $NUM ]]; then
+              RECORDING_YEAR="?"
+            fi
 
-          # Output cleared lines and info
-          for row in {13..23}; do tput cup $row 4; echo -en "                                             "; done
-          tput cup 6 4; tput setaf $INFOTEXT; echo -en "$COMPOSER"
-          tput cup 7 4; echo -en "$RECORDING"
-          tput cup 8 4; echo -en "$DISTART"
-          tput cup 9 4; echo -en "$PERFORMERS"
+            # Output cleared lines and info
+            for row in {13..23}; do tput cup $row 4; echo -en "                                             "; done
+            tput cup 6 4; tput setaf $INFOTEXT; echo -en "$COMPOSER"
+            tput cup 7 4; echo -en "$RECORDING"
+            tput cup 8 4; echo -en "$DISTART"
+            tput cup 9 4; echo -en "$PERFORMERS"
         
-          tput cup 14 0; tput setaf $DRAWLINES; echo -en "├─────────────────────────────────────────────────┤"
-          tput cup 16 4; tput setaf $MAINTEXT; echo -en "Days since last play (r:c): "; tput setaf $INFOTEXT; echo -en "$LASTPLAY"
-          tput cup 17 4; tput setaf $MAINTEXT; echo -en "Recording Year: "; tput setaf $INFOTEXT; echo -en "$RECORDING_YEAR"
-          tput cup 18 4; tput setaf $MAINTEXT; echo -en "Previous plays: "; tput setaf $INFOTEXT; echo -en "$PREVIOUS_PLAYS"
-          tput cup 19 4; tput setaf $MAINTEXT; echo -en "ReplayGain Applied: "; tput setaf $INFOTEXT; echo -en "$RPGAIN"
-          tput cup 20 4; tput setaf $MAINTEXT; echo -en "Ending at:"; tput cup 20 16; tput setaf $INFOTEXT; echo -en "$ENDINGAT"
-          footer_line; tput cup 25 4; echo -e "$FOOTER"
+            tput cup 14 0; tput setaf $DRAWLINES; echo -en "├─────────────────────────────────────────────────┤"
+            tput cup 16 4; tput setaf $MAINTEXT; echo -en "Days since last play (r:c): "; tput setaf $INFOTEXT; echo -en "$LASTPLAY"
+            tput cup 17 4; tput setaf $MAINTEXT; echo -en "Recording Year: "; tput setaf $INFOTEXT; echo -en "$RECORDING_YEAR"
+            tput cup 18 4; tput setaf $MAINTEXT; echo -en "Previous plays: "; tput setaf $INFOTEXT; echo -en "$PREVIOUS_PLAYS"
+            tput cup 19 4; tput setaf $MAINTEXT; echo -en "ReplayGain Applied: "; tput setaf $INFOTEXT; echo -en "$RPGAIN"
+            tput cup 20 4; tput setaf $MAINTEXT; echo -en "Ending at:"; tput cup 20 16; tput setaf $INFOTEXT; echo -en "$ENDINGAT"
+            footer_line; tput cup 25 4; echo -e "$FOOTER"
+          fi
         fi
       fi
     fi
