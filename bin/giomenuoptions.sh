@@ -325,6 +325,7 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
     done
     
   elif [[ $1 == minig ]]; then
+    MGDETAILS=0                                       # Set to 1 once the playing details (with their "Ending at" time) are on screen
     if [[ $FFMPEGCOUNT -eq 0 && ! -f $CONFDIR/txt/searchfilter.txt ]]; then 
       tput cup 5 4; tput setaf $MAINTEXT; echo "P) Play Music"
       tput cup 6 4; tput setaf $MAINTEXT; echo "F) Filter Selection"
@@ -404,14 +405,24 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
             tput cup 19 4; tput setaf $MAINTEXT; echo -en "ReplayGain Applied: "; tput setaf $INFOTEXT; echo -en "$RPGAIN"
             tput cup 20 4; tput setaf $MAINTEXT; echo -en "Ending at:"; tput cup 20 16; tput setaf $INFOTEXT; echo -en "$ENDINGAT"
             footer_line; tput cup 25 4; echo -e "$FOOTER"
+            MGDETAILS=1
           fi
         fi
       fi
     fi
 	
     # Snapshot of "what is playing", so that the loop below can notice a change and redraw by itself
-    mgsig() { local np=0 sf=0 mg=""; [[ -f $CONFDIR/txt/nowplaying.txt ]] && np=1; [[ -f $CONFDIR/txt/searchfilter.txt ]] && sf=1; [[ -f $CONFDIR/txt/mgioplay.txt ]] && mg=$(<"$CONFDIR/txt/mgioplay.txt"); REPLY="$np|$sf|$mg"; }
-    mgsig; MGSIG_THEN=$REPLY
+    # The "Ending at" line is left out of the snapshot: the play loop revises it every so often, and a full redraw for that
+    # would blank the screen for a moment. Instead, a changed ending time is rewritten in place (see the loop below).
+    mgsig() { local np=0 sf=0 mg="" mgline; MGEND=""
+      [[ -f $CONFDIR/txt/nowplaying.txt ]] && np=1; [[ -f $CONFDIR/txt/searchfilter.txt ]] && sf=1
+      if [[ -f $CONFDIR/txt/mgioplay.txt ]]; then
+        while IFS= read -r mgline; do
+          if [[ $mgline == "Ending at@"* ]]; then MGEND=${mgline#*@}; else mg+="$mgline"$'\n'; fi
+        done < "$CONFDIR/txt/mgioplay.txt"
+      fi
+      REPLY="$np|$sf|$mg"; }
+    mgsig; MGSIG_THEN=$REPLY; MGEND_SHOWN=$MGEND; [[ $MGDETAILS -eq 1 ]] && MGEND_SHOWN=$ENDINGAT   # Compare against what was actually drawn
 	
     until [[ $option == q ]]; do
       option=""
@@ -419,6 +430,9 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
       if ! read -t 2 -n 1 -s -r option; then          # No key within 2 seconds: has what's playing changed?
         mgsig
         [[ $REPLY != "$MGSIG_THEN" ]] && { MENUNEXT=minig; break; }
+        if [[ $MGDETAILS -eq 1 && -n $MGEND && $MGEND != "$MGEND_SHOWN" ]]; then   # Only the ending time has changed: rewrite just that
+          tput cup 20 16; tput setaf $INFOTEXT; printf '%-12s' "$MGEND"; MGEND_SHOWN=$MGEND
+        fi
         continue
       fi
       case $option in
