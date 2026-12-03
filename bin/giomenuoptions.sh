@@ -394,7 +394,7 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
           tput cup 9 4; echo -en "$PERFORMERS"
         
           tput cup 14 0; tput setaf $DRAWLINES; echo -en "├─────────────────────────────────────────────────┤"
-          tput cup 16 4; tput setaf $MAINTEXT; echo -en "Days since last play: "; tput setaf $INFOTEXT; echo -en "$LASTPLAY"
+          tput cup 16 4; tput setaf $MAINTEXT; echo -en "Days since last play (r:c): "; tput setaf $INFOTEXT; echo -en "$LASTPLAY"
           tput cup 17 4; tput setaf $MAINTEXT; echo -en "Recording Year: "; tput setaf $INFOTEXT; echo -en "$RECORDING_YEAR"
           tput cup 18 4; tput setaf $MAINTEXT; echo -en "Previous plays: "; tput setaf $INFOTEXT; echo -en "$PREVIOUS_PLAYS"
           tput cup 19 4; tput setaf $MAINTEXT; echo -en "ReplayGain Applied: "; tput setaf $INFOTEXT; echo -en "$RPGAIN"

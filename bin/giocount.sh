@@ -58,7 +58,7 @@ echo "Performers@$THISCOMMENT" >> "$CONFDIR"/txt/mgioplay.txt
 echo "Ending at@$INVARIANT_ENDING_TIME" >> "$CONFDIR"/txt/mgioplay.txt
 echo "Previous plays@$PREVIOUSPLAYS" >> "$CONFDIR"/txt/mgioplay.txt
 echo "ReplayGain Applied@$RPGAIN" >> "$CONFDIR"/txt/mgioplay.txt
-echo "LastPlay@$LASTPLAYED">> "$CONFDIR"/txt/mgioplay.txt
+echo "LastPlay@$LASTPLAYED:$LASTCOMPOSERPLAYED" >> "$CONFDIR"/txt/mgioplay.txt
 
 
 if [[ $(whoami) == "hjr" ]]; then
