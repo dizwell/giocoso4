@@ -585,7 +585,7 @@ case $OSFAMILY in
     determine_role
 	
     # Define what's required
-    packages=(alsa-utils bc espeak-ng fd fontconfig gawk grep nano w3m wezterm libpulseaudio)
+    packages=(alsa-utils bc espeak-ng fd fontconfig gawk grep mesa-dri nano w3m wezterm libpulseaudio)
     total=${#packages[@]}
     count=0
 
