@@ -698,7 +698,7 @@ config.initial_cols = 103
 config.initial_rows = 28
 config.color_scheme = 'Banana Blueberry'
 config.font = wezterm.font("Linux Libertine Mono O", {weight="Regular", stretch="Normal", style="Normal"})
-config.font_size = 12
+config.font_size = 13
 config.audible_bell = "Disabled"
 config.window_close_confirmation = "NeverPrompt"
 config.mouse_bindings = {

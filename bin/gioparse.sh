@@ -260,7 +260,7 @@ ARTSIZE=340
 COUNTDOWN=120
 LOGOSIZE=110
 LOGOPOS=0
-WEZFNTSZ=12
+WEZFNTSZ=13
 
 # Parameters requiring yes/no entries
 # ====================================================================

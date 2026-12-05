@@ -47,7 +47,7 @@ if [[ -f $CONFFILE ]]; then
   confcount=$(cat "$CONFFILE" | $GREPPROG -i COUNTDOWN= | awk -F= '{print $2}'); if [[ -z $confcount || ! $confcount =~ ^[0-9]+$ ]]; then confcount=120; fi
   conflogosize=$(cat "$CONFFILE" | $GREPPROG -i LOGOSIZE= | awk -F= '{print $2}'); if [[ -z $conflogosize || ! $conflogosize =~ ^[0-9]+$ ]]; then conflogosize=110; fi
   conflogopos=$(cat "$CONFFILE" | $GREPPROG -i LOGOPOS= | awk -F= '{print $2}'); if [[ -z $conflogopos || ! $conflogopos =~ ^-?[0-9]+$ ]]; then conflogopos=0; fi
-  confwezfntsz=$(cat "$CONFFILE" | $GREPPROG -i WEZFNTSZ= | awk -F= '{print $2}'); if [[ -z $confwezfntsz || ! $confwezfntsz =~ ^[0-9]+$ ]]; then confwezfntsz=12; fi
+  confwezfntsz=$(cat "$CONFFILE" | $GREPPROG -i WEZFNTSZ= | awk -F= '{print $2}'); if [[ -z $confwezfntsz || ! $confwezfntsz =~ ^[0-9]+$ ]]; then confwezfntsz=13; fi
   
   # YesNos
   confaccents=$(cat "$CONFFILE" | $GREPPROG -i ACCENTS= | awk -F= '{print $2}'); if [[ -z $confaccents ]]; then confaccents=yes; fi
@@ -138,7 +138,7 @@ if [[ $exitStatus -eq 3 ]]; then  								# They've pressed the 'Reset to defaul
   CONFARTSIZE="340"    	; 	confartsize="$CONFARTSIZE"
   CONFLOGOSIZE="110"   	; 	conflogosize="$CONFLOGOSIZE"
   CONFLOGOPOS="0"     	; 	conflogopos="$CONFLOGOPOS"
-  CONFWEZFNTSZ="12"    	; 	confwezfntsz="$CONFWEZFNTSZ"
+  CONFWEZFNTSZ="13"    	; 	confwezfntsz="$CONFWEZFNTSZ"
   numeric_parameters; return $?
 else
   readarray -t numparams < "$CONFDIR/tmp/numparams" 2>/dev/null
@@ -158,7 +158,7 @@ else
   done
   if [[ $CONFLOGOPOS == -* ]]; then CONFLOGOPOS=$(( -10#${CONFLOGOPOS#-} )); else CONFLOGOPOS=$(( 10#$CONFLOGOPOS )); fi
   unset numname
-  CONFWEZFNTSZ="${numparams[6]}"    ; [[ $CONFWEZFNTSZ =~ ^[0-9]+$ ]] && CONFWEZFNTSZ=$((10#$CONFWEZFNTSZ)); if [[ ! $CONFWEZFNTSZ =~ ^[0-9]+$ ]]; then CONFWEZFNTSZ=12; elif [[ $CONFWEZFNTSZ -gt 32 ]]; then CONFWEZFNTSZ=12; elif [[ $CONFWEZFNTSZ -lt 8 ]]; then CONFWEZFNTSZ=12; fi
+  CONFWEZFNTSZ="${numparams[6]}"    ; [[ $CONFWEZFNTSZ =~ ^[0-9]+$ ]] && CONFWEZFNTSZ=$((10#$CONFWEZFNTSZ)); if [[ ! $CONFWEZFNTSZ =~ ^[0-9]+$ ]]; then CONFWEZFNTSZ=13; elif [[ $CONFWEZFNTSZ -gt 32 ]]; then CONFWEZFNTSZ=13; elif [[ $CONFWEZFNTSZ -lt 8 ]]; then CONFWEZFNTSZ=13; fi
 fi
 unset exitStatus
 }
