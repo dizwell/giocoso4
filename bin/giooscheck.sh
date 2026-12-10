@@ -140,9 +140,33 @@ until ${SUDODB-sudo} mariadb -e "select 1;" >/dev/null 2>&1; do
 done
 }
 
-function initialise_db {	
+function start_mariadb_at_boot {
+# Make MariaDB start now and at every boot. Arch and Void don't create MariaDB's data folder when the package
+# is installed, so do that first (unless it's already there). Void uses runit, not systemd: a service runs, now
+# and at every boot, once it's linked into /var/service. On a Mac, 'brew services start' and 'port load' already
+# make MariaDB start at every boot or login, so there is nothing to do here.
+case "$OSFAMILY" in
+  ARCH|VOID)
+    if ! sudo test -d /var/lib/mysql/mysql; then
+      sudo mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql >> "$CONFDIR/txt/install-log.txt" 2>&1
+    fi
+    ;;
+esac
+case "$OSFAMILY" in
+  VOID)
+    if [[ -d /etc/sv/mysqld ]]; then VOIDSVC=mysqld; elif [[ -d /etc/sv/mariadb ]]; then VOIDSVC=mariadb; fi
+    if [[ -n $VOIDSVC && ! -e /var/service/$VOIDSVC ]]; then sudo ln -s /etc/sv/$VOIDSVC /var/service/; fi
+    ;;
+  ARCH|FEDORA|RHEL|DEBIAN|UBUNTU|RASPBIAN)
+    sudo systemctl enable --now mariadb.service >> "$CONFDIR/txt/install-log.txt" 2>&1
+    ;;
+esac
+}
+
+function initialise_db {
 if [[ $GIOSERVER == "yes" ]]; then
-	
+  start_mariadb_at_boot
+
   # Determine this machine's IPv4 address and subnet mask
   if [[ $OS == "DARWIN" ]]; then
     NETIF=$(route get default | awk '/interface:/{print $2}')
@@ -242,7 +266,7 @@ EOF
 	  FLUSH PRIVILEGES;
 EOF
     else
-      sudo systemctl restart mariadb.service
+      if [[ $OSFAMILY == "VOID" ]]; then sudo sv restart "$VOIDSVC" >/dev/null 2>&1; else sudo systemctl restart mariadb.service; fi
       wait_for_db || return 1
       # Now initialise the database
 	  ${SUDODB-sudo} mariadb >/dev/null 2>&1 <<'EOF' 
