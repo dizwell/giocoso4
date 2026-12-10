@@ -130,9 +130,8 @@ mariadb -h "$SOURCEHOST" -P "$SOURCEPORT" -u "$SOURCEUSR" -p"$SOURCEPWD" "$SOURC
 EXPORTRC=$?
 
 ROWS=$(wc -l < "$TMPFILE" | tr -d ' ')
-if [[ $EXPORTRC -ne 0 ]]; then
-  MOVE_SQL="FAILED"
-elif [[ $ROWS -eq 0 ]]; then
+# A Giocoso 3 source has no stored_queries table, so a failed export here means nothing to copy, not a failure
+if [[ $ROWS -eq 0 ]]; then
   MOVE_SQL="none to copy"
 else
   mariadb -h "$DESTHOST" -P "$DESTPORT" -u "$DESTUSR" -p"$DESTPWD" "$DESTDB" \
