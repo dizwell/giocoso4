@@ -413,7 +413,7 @@ order by
     select 2, 'Recordings in collection', count(*) from global_recordings union
     select 3, 'Total play-length (in days)', round(sum(duration)/86400,2) from global_recordings union
     select 5, 'Number of recordings not yet played', count(*) from global_recordings where rechashvalue not in (select distinct rechashvalue from global_plays) union
-    select 4, 'Number of recordings played', count(*) from global_plays union
+    select 4, 'Total number of plays', count(*) from global_plays union
     select 6, 'Proportion of recordings not yet played', concat(round(np.unplayed/r.totalrecs*100,2),'%') from
     (select cast(count(*) as float) as unplayed
     from global_recordings where rechashvalue not in (select distinct rechashvalue from global_plays)) np,
