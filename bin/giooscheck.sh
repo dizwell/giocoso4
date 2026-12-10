@@ -339,7 +339,9 @@ if [[ $GIOSERVER == "yes" ]]; then
 
   # Some stored queries
   "${PROCONN[@]}" -e "insert into stored_queries (query_name, query_text) values ('Rarely Played Composers', 'select xxQQzQZ from global_recordings gr join (select composer from (select composer from global_plays group by composer order by date(max(playdate)) asc limit 10) as c) gp on gp.composer = gr.composer group by gr.composer');"  1>&2 2>/dev/null
-  "${PROCONN[@]}" -e "insert into stored_queries (query_name, query_text) values ('Rarely Played Compositions', 'select xxQQzQZ from global_recordings gr join (select composition from (select composition from global_plays group by composition order by date(max(playdate)) asc limit 10) as c) gp on gp.composition = gr.composition group by gr.composition');"  1>&2 2>/dev/null
+  # The second shipped query used to be called 'Rarely Played Compositions': rename it where it exists, so a reinstall doesn't add a duplicate under the new name
+  "${PROCONN[@]}" -e "update stored_queries set query_name='Rarely Played Recordings' where query_name='Rarely Played Compositions' and not exists (select 1 from (select query_name from stored_queries where query_name='Rarely Played Recordings') x);"  1>&2 2>/dev/null
+  "${PROCONN[@]}" -e "insert into stored_queries (query_name, query_text) values ('Rarely Played Recordings', 'select xxQQzQZ from global_recordings gr join (select composition from (select composition from global_plays group by composition order by date(max(playdate)) asc limit 10) as c) gp on gp.composition = gr.composition group by gr.composition');"  1>&2 2>/dev/null
 
   # And now bunch of views
   "${PROCONN[@]}" -e "create or replace view agg_hist as select
