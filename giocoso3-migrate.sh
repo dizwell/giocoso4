@@ -446,8 +446,21 @@ if [[ $OSFAMILY == "ELSE" ]]; then
   fail "Unknown or unsupported operating system: this script works only on Void, Arch, Fedora, Debian, Ubuntu, RHEL, Raspberry Pi OS and MacOS."
 fi
 
+# Is Giocoso 3 already in Pro mode? It is if its configuration file names a MySQL server. With no configuration file
+# (this being a separate server, say), a MySQL or MariaDB server already running here is taken to mean the same.
+G3CONF="$HOME/.local/share/giocoso3/txt/giocoso.conf"
+PROMODE=0
+if [[ -f $G3CONF ]]; then
+  [[ -n $(sed -n 's/^MYSQLIP=//p' "$G3CONF" | tr -d '"[:space:]') ]] && PROMODE=1
+elif pgrep -x mariadbd >/dev/null 2>&1 || pgrep -x mysqld >/dev/null 2>&1; then
+  PROMODE=1
+fi
+if [[ $PROMODE -eq 1 ]]; then
+  fail "Giocoso 3 already appears to be running in Pro mode, so this script isn't needed: its plays are already in a MySQL/MariaDB database. Install Giocoso 4 and use its Database menu to copy them across straight away. The full procedure is described at:\n$MANUALURL"
+fi
+
 tput clear; print_header
-tput cup 6 4; tput setaf $INFOTEXT; echo -e "Welcome to the Giocoso 3 migration helper. It prepares a Giocoso 3 system for upgrading to Giocoso 4. The full procedure is described at:\n$MANUALURL\n\n• It will install the MariaDB database server on this computer, set it to start at every boot and create a giocoso3 database in it. Giocoso 3 can then be switched to Pro mode and its plays copied into that database, ready for Giocoso 4 to copy them into its own.\n\n• The installation messages are saved in $LOGFILE\n\n• If you are happy to proceed, tap 'y' when prompted; tapping anything else will cancel without touching your system at all." | fold -s -w 76 | sed '2,$s/^/    /'
+tput cup 6 4; tput setaf $INFOTEXT; echo -e "Welcome to the Giocoso 3 migration helper. It prepares a Giocoso 3 system for upgrading to Giocoso 4. The full procedure is described at:\n$MANUALURL\n\n• It will install the MariaDB database server on this computer and create a giocoso3 database in it. Giocoso 3 can then be switched to Pro mode and its plays copied into that database, ready for Giocoso 4 to copy them into its own.\n\n• Do not run this script if Giocoso 3 is already running in Pro mode.\n\n• The installation messages are saved in $LOGFILE\n\n• If you are happy to proceed, tap 'y' when prompted; tapping anything else will cancel without touching your system at all." | fold -s -w 76 | sed '2,$s/^/    /'
 echo ""; tput setaf $ALERT; read -s -n 1 -p "    Do you wish to proceed? (y/n): " response
 if [[ "$response" != [Yy]* ]]; then exit_program 1; fi
 
