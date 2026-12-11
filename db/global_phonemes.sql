@@ -3,7 +3,7 @@
 --
 -- Host: localhost    Database: giocoso4
 -- ------------------------------------------------------
--- Server version	12.3.3-MariaDB
+-- Server version	13.1.2-MariaDB
 
 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT;
 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS;
