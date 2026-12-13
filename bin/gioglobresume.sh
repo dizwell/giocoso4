@@ -2,7 +2,7 @@
 ####################################################################
 #
 # A function to resume a play paused on a different device, using
-# the global database to know what and where to resume
+# the music database to know what and where to resume
 #
 ####################################################################
 unset GPLAYDIR
@@ -54,7 +54,7 @@ if [[ ! -z $RESUMPTION ]]; then
   glob_play_music
   clearscreen
 else
-  dialog --stdout --backtitle "Giocoso Global Resume" --title " Nothing found to resume! " --msgbox "\nThe global database is referencing a recording which appears not to exist, so playback can't be resumed." 10 80
+  dialog --stdout --backtitle "Giocoso Global Resume" --title " Nothing found to resume! " --msgbox "\nThe music database is referencing a recording which appears not to exist, so playback can't be resumed." 10 80
 fi
 rm -f "$CONFDIR/txt/searchfilter.txt" "$CONFDIR/txt/repeat.txt" 2>/dev/null    # The resumed play is over, however it ended: minig must see that, and a Repeat mustn't carry over
 }

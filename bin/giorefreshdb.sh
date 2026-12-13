@@ -270,7 +270,7 @@ if [[ -f $CONFDIR/txt/dbops/dead_flacs.txt ]]; then
 	FILESUFFIX="${FILESUFFIX//\'/\'\'}"
 	SQLSTMT="delete from global_recordings where filesuffix='$FILESUFFIX'"
     "${PROCONN[@]}" -N -B -e "$SQLSTMT" 2>/dev/null
-    if [[ $PROMPTS == "on" ]]; then tput civis; tput cup 25 1; tput setaf $MAINTEXT; echo -en "Deleting old recordings from the global database..."; tput cvvis; fi
+    if [[ $PROMPTS == "on" ]]; then tput civis; tput cup 25 1; tput setaf $MAINTEXT; echo -en "Deleting old recordings from the music database..."; tput cvvis; fi
   done < "$CONFDIR/txt/dbops/dead_flacs.txt"	
 fi	
 }
