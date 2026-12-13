@@ -16,7 +16,7 @@ function gdirname {
 }
 
 function round {
-echo $(printf %.$2f $(echo "scale=$2;(((10^$2)*$1)+0.5)/(10^$2)" | bc) 2>/dev/null)
+echo $(printf %.$2f $(echo "scale=$2;(((10^$2)*$1)+0.5)/(10^$2)" | bc 2>/dev/null) 2>/dev/null)   # bc errors (empty input, say) stay off screen: the result is then 0
 }
 
 function erase_logo {
