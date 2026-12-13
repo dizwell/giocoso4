@@ -42,8 +42,10 @@ if [[ "$(uname -s)" != "Linux" || "$(uname -m)" != "x86_64" ]]; then
   exit 1
 fi
 
-if [[ ! -r /etc/os-release ]] || [[ "$(. /etc/os-release; echo "$ID")" != "almalinux" ]] || [[ "$(. /etc/os-release; echo "${VERSION_ID%%.*}")" != "9" ]]; then
-  echo "ERROR: This script must be run on an AlmaLinux 9 machine (its glibc, 2.34, sets the oldest Linux the programs will run on)."
+OSID=$( [[ -r /etc/os-release ]] && . /etc/os-release && echo "$ID" )
+OSMAJOR=$( [[ -r /etc/os-release ]] && . /etc/os-release && echo "${VERSION_ID%%.*}" )
+if [[ "$OSID" != "almalinux" && "$OSID" != "rocky" ]] || [[ "$OSMAJOR" != "9" ]]; then
+  echo "ERROR: This script must be run on an AlmaLinux 9 or Rocky Linux 9 machine (their glibc, 2.34, sets the oldest Linux the programs will run on)."
   exit 1
 fi
 
