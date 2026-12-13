@@ -43,6 +43,8 @@ local item word sep=""
 local -a items
 if [[ $DIRECT_PLAY -eq 1 ]]; then
   items=(Autostop Terminate Skip Repeat)
+elif [[ $FOLDERPLAY -eq 1 ]]; then
+  items=(Autostop Terminate Skip Repeat Notes Exit)           # A direct (folder) play can't be paused
 else
   items=(Autostop Terminate Pause Skip Repeat Notes Exit)
 fi

@@ -152,7 +152,9 @@ if load_fn footer_line giofunctions.sh; then
   check "minig: four items only" "Autostop     Terminate     Skip     Repeat" "$(plain "$FOOTER")"
   footer_line Terminate
   [[ $FOOTER == *"${RV}Terminate${OFF}"* ]] && pass "minig: Terminate in reverse video" || fail "minig: Terminate should be in reverse video"
-  DIRECT_PLAY=0
+  DIRECT_PLAY=0; FOLDERPLAY=1; footer_line
+  check "direct (folder) play: no Pause" "Autostop     Terminate     Skip     Repeat     Notes     Exit" "$(plain "$FOOTER")"
+  FOLDERPLAY=0
 fi
 
 # ----------------------------------------------------------------------------------------------------

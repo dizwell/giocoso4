@@ -54,6 +54,8 @@ if [[ ! -z $RESUMPTION ]]; then
   glob_play_music
   clearscreen
 else
+  # A pause whose recording isn't in global_recordings can never be resumed: remove it, so it stops counting as paused
+  "${PROCONN[@]}" -e "delete from global_pauses where rechashvalue not in (select rechashvalue from global_recordings)" >/dev/null 2>&1
   dialog --stdout --backtitle "Giocoso Global Resume" --title " Nothing found to resume! " --msgbox "\nThe music database is referencing a recording which appears not to exist, so playback can't be resumed." 10 80
 fi
 rm -f "$CONFDIR/txt/searchfilter.txt" "$CONFDIR/txt/repeat.txt" 2>/dev/null    # The resumed play is over, however it ended: minig must see that, and a Repeat mustn't carry over

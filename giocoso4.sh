@@ -30,7 +30,7 @@
 # 4.00  Fourth Release - initial release                               30.12.26
 # 
 # ==============================================================================================================
-DIRECT_PLAY=0 COUNTFLAC=0 PLAYS=1 SEARCHCOUNT=0 CONFDIR="$HOME/.local/share/giocoso4"
+DIRECT_PLAY=0 FOLDERPLAY=0 COUNTFLAC=0 PLAYS=1 SEARCHCOUNT=0 CONFDIR="$HOME/.local/share/giocoso4"
 
 # Folder and file pickers: dialog versions from late 2019 to May 2021 (RHEL 9's, for one) squash them, so give those
 # a taller box; later versions grow the box themselves, and a taller one there covers the screen's title and messages

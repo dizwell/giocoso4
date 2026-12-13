@@ -162,6 +162,7 @@ INVALIDFLAC=0                                              # Re-setting bad FLAC
 
 function play_direct {
 PLAYS=1; LINESELECTIONS=1; DIRECT_PLAY=0; unset SEARCHSQL; tput civis
+FOLDERPLAY=1                                               # A direct (folder) play: may be uncatalogued, so it can't be paused and resumed
 INVALIDFLAC=0                                              # A fresh run: no invalid FLAC found yet
 while [[ $PLAYS -le $LINESELECTIONS ]]; do
   TOTALDUR=0; duration=0
@@ -198,6 +199,7 @@ while [[ $PLAYS -le $LINESELECTIONS ]]; do
     break
   fi
 done
+FOLDERPLAY=0                                            # The direct play is over: other plays can be paused again
 echo -en "\033]0; Giocoso \007\c"                       # Re-setting terminal's titlebar to indicate nothing's playing
 INVALIDFLAC=0                                           # Re-setting bad FLAC indicators, so fresh play attempts won't immediately fail
 }
