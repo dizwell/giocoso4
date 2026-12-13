@@ -282,7 +282,7 @@ function build_magick {
 # Download and build ImageMagick.
 cd "$HOME"
 
-curl -fL -O "https://download.imagemagick.org/archive/releases/$IMAGEMAGICK_ARCHIVE"
+curl -fL -o "$IMAGEMAGICK_ARCHIVE" "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/$IMAGEMAGICK_VERSION.tar.gz"   # GitHub keeps every release; ImageMagick's own site drops old ones
 tar -xzf "$IMAGEMAGICK_ARCHIVE"
 cd "$IMAGEMAGICK_DIR"
 
