@@ -50,7 +50,7 @@ fi
 # Build tools: CRB and EPEL hold some of them (nasm, yasm and the static C library among them)
 sudo dnf -y install dnf-plugins-core epel-release
 sudo dnf config-manager --set-enabled crb
-sudo dnf -y install gcc gcc-c++ make git curl tar gzip xz binutils autoconf automake libtool pkgconf-pkg-config cmake nasm yasm glibc-static alsa-lib-devel pulseaudio-libs-devel zlib-devel
+sudo dnf -y install gcc gcc-c++ make git curl tar gzip xz binutils autoconf automake libtool pkgconf-pkg-config cmake nasm yasm glibc-static libstdc++-static alsa-lib-devel pulseaudio-libs-devel zlib-devel
 
 for tool in git make gcc awk sed grep curl tar g++ cmake objdump; do
   if ! command -v "$tool" >/dev/null 2>&1; then
@@ -379,6 +379,13 @@ for prog in ffmpeg ffprobe flac metaflac; do
   need=$(objdump -T "$BIN_DIR/$prog-linux-arm64" | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -1)
   if [[ -n $need && "$(printf '%s\n%s\n' "$need" "$GLIBC_FLOOR" | sort -V | tail -1)" != "$GLIBC_FLOOR" ]]; then
     echo "ERROR: $prog-linux-arm64 needs glibc $need, newer than the $GLIBC_FLOOR allowed."
+    GLIBCOK=0
+  fi
+done
+# magick and img2sixel must be fully static: they may not load any system library at all
+for prog in magick img2sixel; do
+  if objdump -p "$BIN_DIR/$prog-linux-arm64" | grep -q NEEDED; then
+    echo "ERROR: $prog-linux-arm64 is not fully static: it loads $(objdump -p "$BIN_DIR/$prog-linux-arm64" | awk '/NEEDED/{print $2}' | tr '\n' ' ')"
     GLIBCOK=0
   fi
 done
