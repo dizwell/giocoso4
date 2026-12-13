@@ -161,15 +161,18 @@ INVALIDFLAC=0                                              # Re-setting bad FLAC
 }
 
 function play_direct {
+# A direct play plays one chosen folder and nothing else: it may not be catalogued, so nothing is written to the
+# database (no play recorded, no notes, no pause) and the only controls are Terminate, Repeat and Exit. When it
+# finishes, it returns to the Play menu (or, with Repeat on, plays the same folder again).
 PLAYS=1; LINESELECTIONS=1; DIRECT_PLAY=0; unset SEARCHSQL; tput civis
-FOLDERPLAY=1                                               # A direct (folder) play: may be uncatalogued, so it can't be paused and resumed
 INVALIDFLAC=0                                              # A fresh run: no invalid FLAC found yet
-while [[ $PLAYS -le $LINESELECTIONS ]]; do
+rm -f "$CONFDIR/txt/repeat.txt" "$CONFDIR/txt/skip.txt" "$CONFDIR/txt/autostop.txt" >/dev/null 2>&1
+source "$CONFDIR/bin/giodirselect.sh"
+exitStatus=$?; if [[ $exitStatus -eq 99 ]]; then return; fi   # Status is 99 if they press ESC or Cancel on the dialog: back to the menu
+PLAYDIR=$($SEDPROG "1q;d" "$CONFDIR/txt/directplay.txt" 2>/dev/null); DIRBASE="$PLAYDIR"; rm -f "$CONFDIR/txt/directplay.txt" >/dev/null 2>&1
+FOLDERPLAY=1                                               # Direct play under way: see giocount.sh, giofunctions.sh (footer) and end_playback
+while true; do
   TOTALDUR=0; duration=0
-  if [[ -f  $CONFDIR/txt/repeat.txt ]]; then rm -f "$CONFDIR/txt/repeat.txt"; fi
-  source "$CONFDIR/bin/giodirselect.sh"
-  exitStatus=$?; if [[ $exitStatus -eq 99 ]]; then break; fi		# Status is 99 if they press ESC or Cancel on the dialog, so leave the loop and return to the menu
-  PLAYDIR=$($SEDPROG "1q;d" "$CONFDIR/txt/directplay.txt" 2>/dev/null); DIRBASE="$PLAYDIR"; rm -f "$CONFDIR/txt/directplay.txt" >/dev/null 2>&1
   compute_duration
   clearscreen
 
@@ -180,26 +183,22 @@ while [[ $PLAYS -le $LINESELECTIONS ]]; do
     echo -en "\033]0; Now playing: $TERMTITLE \007\c"
   fi
   play_music
-  if [[ $INVALIDFLAC -eq 1 ]]; then break; fi                # An invalid FLAC was found: stop the whole run, as the message says
-
-  rm -f "$CONFDIR/txt/skip.txt" >/dev/null 2>&1
-
-  # Autostop, Terminate and Pause (which works by creating terminate.txt) all mean "don't go on to
-  # another recording". They must be checked here, after the play, so the folder selector isn't
-  # shown again before they take effect.
-  if [[ -f  $CONFDIR/txt/autostop.txt ]]; then
-    rm -f "$CONFDIR/txt/autostop.txt" >/dev/null 2>&1
-	$MAGICK -size "$ARTSIZE" canvas:transparent PNG32:"$CONFDIR/art/albumart.jpg" 2>/dev/null
-    break
-  fi
+  if [[ $INVALIDFLAC -eq 1 ]]; then break; fi                # An invalid FLAC was found: stop, as the message says
 
   if [[ -f  $CONFDIR/txt/terminate.txt ]]; then
-    rm -f "$CONFDIR/txt/terminate.txt" >/dev/null 2>&1
-	$MAGICK -size "$ARTSIZE" canvas:transparent PNG32:"$CONFDIR/art/albumart.jpg" 2>/dev/null
+    rm -f "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/repeat.txt" >/dev/null 2>&1
+    $MAGICK -size "$ARTSIZE" canvas:transparent PNG32:"$CONFDIR/art/albumart.jpg" 2>/dev/null
     break
   fi
+
+  if [[ -f  $CONFDIR/txt/repeat.txt ]]; then                 # Repeat was on: play the same folder again
+    rm -f "$CONFDIR/txt/repeat.txt" >/dev/null 2>&1
+    continue
+  fi
+  $MAGICK -size "$ARTSIZE" canvas:transparent PNG32:"$CONFDIR/art/albumart.jpg" 2>/dev/null
+  break                                                      # Played once: back to the Play menu
 done
-FOLDERPLAY=0                                            # The direct play is over: other plays can be paused again
+FOLDERPLAY=0                                            # The direct play is over: everything back to normal
 echo -en "\033]0; Giocoso \007\c"                       # Re-setting terminal's titlebar to indicate nothing's playing
 INVALIDFLAC=0                                           # Re-setting bad FLAC indicators, so fresh play attempts won't immediately fail
 }

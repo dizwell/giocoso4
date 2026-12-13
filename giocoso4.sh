@@ -299,7 +299,7 @@ rm -f "$CONFDIR/txt/mgioplay.txt" 2>/dev/null
 echo "" > "$CONFDIR/txt/newplay.txt"
 $MAGICK -size "$ARTSIZE" canvas:transparent PNG32:"$CONFDIR/art/albumart.jpg" 2>/dev/null
   
-if [[ ! -f "$CONFDIR/txt/terminate.txt" && ! -f "$CONFDIR/txt/skip.txt" ]]; then
+if [[ ! -f "$CONFDIR/txt/terminate.txt" && ! -f "$CONFDIR/txt/skip.txt" && $FOLDERPLAY -ne 1 ]]; then   # A direct play is never recorded
   if [[ $PLAY_ELAPSEDTIME -gt 15 ]]; then                                       # If ffmpeg only played for a few seconds, that's not a play worth recording.
     record_play
   fi
