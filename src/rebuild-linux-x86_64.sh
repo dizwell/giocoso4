@@ -5,8 +5,10 @@
 # The intent is to isolate Giocoso from the whims of the developers of these packages: the Giocoso-specific
 # versions will get rebuilt when I'm ready, not when they decide!
 #
-# Intended to be run on a freshly-built Debian x86_64 system, with build-essentials, curl and git
-# pre-installed. Results in (up to) six executables being created in $HOME/.local/share/giocoso4/exec.
+# Intended to be run on a freshly-built AlmaLinux 9 x86_64 system (nothing else is accepted): AlmaLinux 9's
+# glibc is 2.34, the same as RHEL 9's, so the four programs that use the system's glibc (ffmpeg, ffprobe,
+# flac and metaflac) then run on RHEL 9 and every newer Linux. The script installs its own build tools.
+# Results in (up to) six executables being created in $HOME/.local/share/giocoso4/exec.
 #
 #############################################################################################################
 set -euo pipefail
@@ -19,6 +21,13 @@ IMAGEMAGICK_ARCHIVE="ImageMagick-$IMAGEMAGICK_VERSION.tar.gz"
 SIXEL_DIR="$HOME/libsixel"
 AUDIO_DIR="$HOME/gioaudiolibs"           # Static LAME, Ogg and Vorbis libraries for ffmpeg
 AUDIO_SRC="$HOME/gioaudiolibs-src"
+IMAGE_DIR="$HOME/gioimagelibs"           # Static zlib, libpng, libjpeg and FreeType libraries for ImageMagick
+IMAGE_SRC="$HOME/gioimagelibs-src"
+ZLIB_VERSION="1.3.1"
+PNG_VERSION="1.6.43"
+JPEG_VERSION="3.0.4"
+FREETYPE_VERSION="2.13.3"
+GLIBC_FLOOR="2.34"                       # RHEL 9's glibc: no program may need anything newer
 LAME_VERSION="3.100"
 OGG_VERSION="1.3.5"
 VORBIS_VERSION="1.3.7"
@@ -33,28 +42,20 @@ if [[ "$(uname -s)" != "Linux" || "$(uname -m)" != "x86_64" ]]; then
   exit 1
 fi
 
-if [[ ! -r /etc/debian_version ]]; then
-  echo "ERROR: This script requires Debian or a Debian-based distribution."
+if [[ ! -r /etc/os-release ]] || [[ "$(. /etc/os-release; echo "$ID")" != "almalinux" ]] || [[ "$(. /etc/os-release; echo "${VERSION_ID%%.*}")" != "9" ]]; then
+  echo "ERROR: This script must be run on an AlmaLinux 9 machine (its glibc, 2.34, sets the oldest Linux the programs will run on)."
   exit 1
 fi
 
-if ! dpkg-query -W -f='${Status}' build-essential 2>/dev/null | grep -q 'install ok installed'; then
-  echo "ERROR: Required package not installed: build-essential"
-  exit 1
-fi
+# Build tools: CRB and EPEL hold some of them (nasm, yasm and the static C library among them)
+sudo dnf -y install dnf-plugins-core epel-release
+sudo dnf config-manager --set-enabled crb
+sudo dnf -y install gcc gcc-c++ make git curl tar gzip xz binutils autoconf automake libtool pkgconf-pkg-config cmake nasm yasm glibc-static alsa-lib-devel pulseaudio-libs-devel zlib-devel
 
-for tool in git make gcc awk sed grep curl tar g++; do
+for tool in git make gcc awk sed grep curl tar g++ cmake objdump; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "ERROR: Required command not found: $tool"
     exit 1
-  fi
-done
-
-sudo apt-get update
-for package in autoconf automake libtool libtool-bin pkg-config nasm yasm libasound2-dev libpulse-dev libjpeg-dev libpng-dev libfreetype-dev zlib1g-dev libbz2-dev libbrotli-dev; do
-  if ! dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'install ok installed'; then
-    echo "Installing missing prerequisite: $package"
-    sudo apt-get install -y "$package"
   fi
 done
 
@@ -209,6 +210,42 @@ make -j"$JOBS" >/dev/null
 make install >/dev/null
 }
 
+function build_imagelibs {
+# Static zlib, libpng, libjpeg and FreeType libraries, so the fully static magick doesn't depend on the system
+# providing static copies of them. FreeType is built without bzip2, Brotli and HarfBuzz, which magick doesn't need.
+rm -rf "$IMAGE_DIR" "$IMAGE_SRC"
+mkdir -p "$IMAGE_DIR" "$IMAGE_SRC"
+cd "$IMAGE_SRC"
+curl -fL -o zlib.tar.gz "https://github.com/madler/zlib/releases/download/v$ZLIB_VERSION/zlib-$ZLIB_VERSION.tar.gz"
+curl -fL -o libpng.tar.gz "https://downloads.sourceforge.net/project/libpng/libpng16/$PNG_VERSION/libpng-$PNG_VERSION.tar.gz"
+curl -fL -o libjpeg-turbo.tar.gz "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$JPEG_VERSION/libjpeg-turbo-$JPEG_VERSION.tar.gz"
+curl -fL -o freetype.tar.gz "https://download.savannah.gnu.org/releases/freetype/freetype-$FREETYPE_VERSION.tar.gz"
+for f in zlib libpng libjpeg-turbo freetype; do tar -xzf "$f.tar.gz"; done
+
+export PKG_CONFIG_PATH="$IMAGE_DIR/lib/pkgconfig"
+echo "Building static zlib, libpng, libjpeg and FreeType libraries..."
+cd "$IMAGE_SRC/zlib-$ZLIB_VERSION"
+CFLAGS="-O2 -fPIC" ./configure --prefix="$IMAGE_DIR" --static >/dev/null
+make -j"$JOBS" >/dev/null
+make install >/dev/null
+
+cd "$IMAGE_SRC/libpng-$PNG_VERSION"
+./configure --prefix="$IMAGE_DIR" --disable-shared --enable-static CPPFLAGS="-I$IMAGE_DIR/include" LDFLAGS="-L$IMAGE_DIR/lib" >/dev/null
+make -j"$JOBS" >/dev/null
+make install >/dev/null
+
+cd "$IMAGE_SRC/libjpeg-turbo-$JPEG_VERSION"
+cmake -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX="$IMAGE_DIR" -DCMAKE_INSTALL_LIBDIR=lib -DENABLE_SHARED=OFF -DENABLE_STATIC=ON -DCMAKE_POSITION_INDEPENDENT_CODE=ON . >/dev/null
+make -j"$JOBS" >/dev/null
+make install >/dev/null
+
+cd "$IMAGE_SRC/freetype-$FREETYPE_VERSION"
+./configure --prefix="$IMAGE_DIR" --disable-shared --enable-static --with-zlib=yes --with-png=yes --with-bzip2=no --with-brotli=no --with-harfbuzz=no >/dev/null
+make -j"$JOBS" >/dev/null
+make install >/dev/null
+unset PKG_CONFIG_PATH
+}
+
 function build_ffmpeg {
 if [[ ! -d "$FFMPEG_DIR/.git" ]]; then
   git clone https://git.ffmpeg.org/ffmpeg.git "$FFMPEG_DIR"
@@ -282,12 +319,12 @@ if ! grep -Fq 'MAGICK_LIB_VERSION_TEXT="bbritten-4.0.0"' configure; then
 fi
 
 echo "Configuring ImageMagick..."
-./configure PKG_CONFIG="pkg-config --static" --prefix="$PREFIX" --disable-installed --disable-shared --enable-static --disable-openmp --without-fontconfig --without-gvc --without-xml --without-perl --without-magick-plus-plus --without-bzlib --without-dps --without-djvu --without-fftw --without-flif --without-fpx --without-gslib --without-heic --without-jbig --without-jxl --without-lcms --without-lqr --without-lzma --without-openexr --without-openjp2 --without-pango --without-raw --without-rsvg --without-tiff --without-webp --without-zip --without-zstd --without-video --without-x --with-jpeg --with-png --with-freetype
+PKG_CONFIG_PATH="$IMAGE_DIR/lib/pkgconfig" CPPFLAGS="-I$IMAGE_DIR/include" LDFLAGS="-L$IMAGE_DIR/lib" ./configure PKG_CONFIG="pkg-config --static" --prefix="$PREFIX" --disable-installed --disable-shared --enable-static --disable-openmp --without-fontconfig --without-gvc --without-xml --without-perl --without-magick-plus-plus --without-bzlib --without-dps --without-djvu --without-fftw --without-flif --without-fpx --without-gslib --without-heic --without-jbig --without-jxl --without-lcms --without-lqr --without-lzma --without-openexr --without-openjp2 --without-pango --without-raw --without-rsvg --without-tiff --without-webp --without-zip --without-zstd --without-video --without-x --with-jpeg --with-png --with-freetype
 
 echo "Building ImageMagick..."
 make -j"$JOBS"
 rm -f utilities/magick
-make utilities/magick LDFLAGS=-all-static   # Fully static: depends on nothing on the system
+make utilities/magick LDFLAGS="-L$IMAGE_DIR/lib -all-static"   # Fully static: depends on nothing on the system
 }
 
 function build_sixel {
@@ -335,6 +372,20 @@ cp "$SIXEL_DIR/converters/img2sixel" "$BIN_DIR/img2sixel-linux-x86_64"
 
 chmod 755 "$BIN_DIR/ffmpeg-linux-x86_64" "$BIN_DIR/ffprobe-linux-x86_64" "$BIN_DIR/flac-linux-x86_64" "$BIN_DIR/metaflac-linux-x86_64" "$BIN_DIR/magick-linux-x86_64" "$BIN_DIR/img2sixel-linux-x86_64"
 
+# No program may need a glibc newer than the floor, or it won't run on RHEL 9 (and older systems generally)
+GLIBCOK=1
+for prog in ffmpeg ffprobe flac metaflac; do
+  need=$(objdump -T "$BIN_DIR/$prog-linux-x86_64" | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -1)
+  if [[ -n $need && "$(printf '%s\n%s\n' "$need" "$GLIBC_FLOOR" | sort -V | tail -1)" != "$GLIBC_FLOOR" ]]; then
+    echo "ERROR: $prog-linux-x86_64 needs glibc $need, newer than the $GLIBC_FLOOR allowed."
+    GLIBCOK=0
+  fi
+done
+if [[ $GLIBCOK -eq 0 ]]; then
+  echo "ERROR: Binary verification failed. Source repositories retained."
+  exit 1
+fi
+
 echo
 echo "=== Rebuilt versions ==="
 "$BIN_DIR/ffmpeg-linux-x86_64" -version | sed -n '1p'
@@ -356,7 +407,7 @@ if "$BIN_DIR/ffmpeg-linux-x86_64" -version | grep -Fq "version $VERSION_STRING" 
   echo
   echo "All binaries rebuilt and verified successfully."
   echo "Removing source repositories..."
-  rm -rf "$FFMPEG_DIR" "$FLAC_DIR" "$IMAGEMAGICK_DIR" "$SIXEL_DIR" "$AUDIO_DIR" "$AUDIO_SRC"
+  rm -rf "$FFMPEG_DIR" "$FLAC_DIR" "$IMAGEMAGICK_DIR" "$SIXEL_DIR" "$AUDIO_DIR" "$AUDIO_SRC" "$IMAGE_DIR" "$IMAGE_SRC"
   rm -f "$HOME/$IMAGEMAGICK_ARCHIVE"
   echo "Source repositories removed."
 else
@@ -370,6 +421,7 @@ prebuild
 build_flac
 build_audiolibs
 build_ffmpeg
+build_imagelibs
 build_magick
 build_sixel
 validate
