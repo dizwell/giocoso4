@@ -5,7 +5,7 @@
 # The intent is to isolate Giocoso from the whims of the developers of these packages: the Giocoso-specific
 # versions will get rebuilt when I'm ready, not when they decide!
 #
-# Intended to be run on a freshly-built AlmaLinux 9 arm64 system (nothing else is accepted): AlmaLinux 9's
+# Intended to be run on a freshly-built AlmaLinux 9 or Rocky Linux 9 arm64 system (nothing else is accepted): their
 # glibc is 2.34, the same as RHEL 9's, so the four programs that use the system's glibc (ffmpeg, ffprobe,
 # flac and metaflac) then run on RHEL 9 and every newer Linux. The script installs its own build tools.
 # Results in (up to) six executables being created in $HOME/.local/share/giocoso4/exec.
