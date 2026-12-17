@@ -41,14 +41,14 @@ if [[ $(uname -s) == Darwin ]]; then
     if command -v fd >/dev/null 2>&1; then
       fd . "$SEARCHDIR" -e flac -x echo "{//}" | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
     else
-      find "$SEARCHDIR" -name "*.flac" -exec dirname {} + | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
+      find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
     fi
   else # Same as above, but without the spinner
     echo "$(date '+%Y-%m-%d %H:%M:%S') Starting non-interactive file system scan of $SEARCHDIR..." >> "$CONFDIR/txt/dbops/dbrefresh.log"
     if command -v fd >/dev/null 2>&1; then
       fd . "$SEARCHDIR" -e flac -x echo "{//}" | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     else
-      find "$SEARCHDIR" -name "*.flac" -exec dirname {} + | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
+      find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     fi
 	FLACCOUNT=$(($(wc -l < "$CONFDIR/txt/dbops/filesystem_flacs.txt")))
 	echo "$(date '+%Y-%m-%d %H:%M:%S') $FLACCOUNT files found on the file system" >> "$CONFDIR/txt/dbops/dbrefresh.log"
@@ -60,14 +60,14 @@ else
     if command -v fd >/dev/null 2>&1; then
       fd . "$SEARCHDIR" -e flac -x echo "{//}" | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
     else
-      find "$SEARCHDIR" -name "*.flac" -exec dirname {} + | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
+      find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
     fi
   else # Same as above, but without the spinner
     echo "$(date '+%Y-%m-%d %H:%M:%S') Starting non-interactive file system scan of $SEARCHDIR..." >> "$CONFDIR/txt/dbops/dbrefresh.log"
     if command -v fd >/dev/null 2>&1; then
       fd . "$SEARCHDIR" -e flac -x echo "{//}" | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     else
-      find "$SEARCHDIR" -name "*.flac" -exec dirname {} + | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
+      find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     fi
 	FLACCOUNT=$(($(wc -l < "$CONFDIR/txt/dbops/filesystem_flacs.txt")))
 	echo "$(date '+%Y-%m-%d %H:%M:%S') $FLACCOUNT files found on the file system" >> "$CONFDIR/txt/dbops/dbrefresh.log"

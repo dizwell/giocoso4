@@ -78,7 +78,7 @@ if [[ $VALIDDIR -gt 0 ]]; then
 fi
 
 # Find the first FLAC in the folder and extract data from it we'll use to describe the entire composition
-f=$(find "$GPLAYDIR" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "$GPLAYDIR" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
   
 if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]; then   # Big jump to end of function: if it's not a valid FLAC file, don't bother trying to play it
 
@@ -125,7 +125,7 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
   done
 
   # Determine whether the selected recording has been played before and, if so, how many times.
-  f=$(find "$GPLAYDIR" -name "*.flac" | sort | head -n 1)
+  f=$(find "$GPLAYDIR" -name "*.flac" ! -name '._*' | sort | head -n 1)
   PLAYARTIST=$($METAFLAC $UTFCHARS --show-tag=Artist "$f" 2>/dev/null | $SEDPROG 's/.*=//g' 2>/dev/null)
   PLAYALBUM=$($METAFLAC $UTFCHARS --show-tag=Album "$f" 2>/dev/null | $SEDPROG 's/.*=//g' 2>/dev/null)
   RECHASHVALUE=$(echo -n "$PLAYARTIST$PLAYALBUM" | $MD5PROG | gawk '{print $1}')
@@ -246,7 +246,7 @@ fi
 }
 
 function record_resumed_play {
-f=$(find "$GPLAYDIR" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "$GPLAYDIR" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 PLAYARTIST=$($METAFLAC $UTFCHARS --show-tag=Artist "$f" 2>/dev/null | $SEDPROG 's/.*=//g' 2>/dev/null)
 PLAYALBUM=$($METAFLAC $UTFCHARS --show-tag=Album "$f" 2>/dev/null | $SEDPROG 's/.*=//g' 2>/dev/null)
 PLAYGENRE=$($METAFLAC $UTFCHARS --show-tag=Genre "$f" 2>/dev/null | $SEDPROG 's/.*=//g' 2>/dev/null)

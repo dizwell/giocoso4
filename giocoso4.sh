@@ -192,7 +192,7 @@ function compute_replaygain {
 # * Displays the applied gain to two decimal places.
 
 # $1, if given, is the folder to read (Resume passes the resumed recording's folder); otherwise the folder being played
-f=$(find "${1:-$PLAYDIR}" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "${1:-$PLAYDIR}" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 RPG_ALBUMGAIN=$($METAFLAC $UTFCHARS --show-tag=REPLAYGAIN_ALBUM_GAIN "$f" 2>/dev/null | $SEDPROG s/.*=//g)
 RPG_ALBUMPEAK=$($METAFLAC $UTFCHARS --show-tag=REPLAYGAIN_ALBUM_PEAK "$f" 2>/dev/null | $SEDPROG s/.*=//g)
 
@@ -238,7 +238,7 @@ fi
 
 function last_play {
 # Determine whether the selected recording has been played before and, if so, how many times.
-f=$(find "$PLAYDIR" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "$PLAYDIR" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 PLAYARTIST=$($METAFLAC $UTFCHARS --show-tag=Artist "$f" 2>/dev/null | $SEDPROG s/.*=//g)
 PLAYALBUM=$($METAFLAC $UTFCHARS --show-tag=Album "$f" 2>/dev/null | $SEDPROG s/.*=//g)
 RECHASHVALUE=$(echo -n "$PLAYARTIST$PLAYALBUM" | $MD5PROG | gawk '{print $1}')
@@ -618,7 +618,7 @@ if [[ -d $PLAYDIR ]]; then
   rm -f "$CONFDIR/txt/giocoso-tracklist.txt" >/dev/null 2>&1
 
   # Find the first file in the folder and check it's a valid FLAC. No point proceeding if not.
-  f=$(find "$PLAYDIR" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+  f=$(find "$PLAYDIR" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
   if [[ -n "$f" ]] && file "$f" | grep -q 'FLAC audio'; then
     :
   else
@@ -649,7 +649,7 @@ end_playback
 }
 
 function record_play {
-f=$(find "$PLAYDIR" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "$PLAYDIR" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 PLAYARTIST=$($METAFLAC $UTFCHARS --show-tag=Artist "$f" 2>/dev/null | $SEDPROG s/.*=//g)
 PLAYALBUM=$($METAFLAC $UTFCHARS --show-tag=Album "$f" 2>/dev/null | $SEDPROG s/.*=//g)
 PLAYGENRE=$($METAFLAC $UTFCHARS --show-tag=Genre "$f" 2>/dev/null | $SEDPROG s/.*=//g)
