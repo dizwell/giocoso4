@@ -229,7 +229,7 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
     tput cup  9 4;                       echo "2) Manage Exclusions"
     tput cup 10 4;                       echo "3) Manage Timebar Exemptions"
 	tput cup 11 4;                       echo "4) List all Exclusions and Exemptions"
-    tput cup 12 4;                       echo "5) Display the Giocoso software license"
+    tput cup 12 4;                       echo "5) Display the Giocoso software licence"
     tput cup 13 4;                       echo "6) Test Audio Device configuration"
     tput cup 14 4;                       echo "7) Reset PulseAudio Server (requires sudo)"
     tput cup 15 4;                       echo "8) Change the program colour scheme"
