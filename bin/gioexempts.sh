@@ -7,6 +7,8 @@
 # from the usual timebar play restriction.
 #
 ####################################################################
+
+function display_form {
 # Add any new composers to global_exempts, leaving existing selections untouched
 "${PROCONN[@]}" -e "
 insert into global_exempts (composer, selection)
@@ -41,6 +43,7 @@ done < "$CONFDIR/tmp/exemptcomposers.txt"
 
 dialog --backtitle "Giocoso Composer Timebar Exemptions" \
   --title " Select composers to exempt from the standard timebar " \
+  --extra-button --extra-label "Clear All" \
   --separate-output \
   --checklist "Toggle composers on or off:" \
   20 90 14 \
@@ -48,9 +51,10 @@ dialog --backtitle "Giocoso Composer Timebar Exemptions" \
   2>"$CONFDIR/tmp/exemptselected.txt"
 
 DIALOGSTATUS=$?
+}
 
+function process_selections {
 if [[ $DIALOGSTATUS -eq 0 ]]; then
-
   # Start by setting every composer to unselected
   "${PROCONN[@]}" -e "update global_exempts set selection='no'" 2>/dev/null
 
@@ -60,4 +64,12 @@ if [[ $DIALOGSTATUS -eq 0 ]]; then
     "${PROCONN[@]}" -e "update global_exempts set selection='yes' where composer='$composer'"
   done < <($SEDPROG 's/^"//;s/"$//' "$CONFDIR/tmp/exemptselected.txt")
 
+elif [[ $DIALOGSTATUS -eq 3 ]]; then
+	"${PROCONN[@]}" -e "update global_exempts set selection='no'" 2>/dev/null
+	  display_form
+	  process_selections
 fi
+}
+
+display_form
+process_selections

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 ####################################################################
 #
-# gioexcludes: populates a global_exempts table with composer names
+# gioexcludes: populates a global_excludes table with composer names
 # extracted from global_recordings and with a yes/no flag. If a 
 # composer is listed with a 'yes' flag, they are considered exempt
 # from the usual timebar play restriction.
