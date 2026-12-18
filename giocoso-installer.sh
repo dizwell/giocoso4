@@ -357,6 +357,11 @@ else
   fi
 fi
 
+# Empty global_phonemes first: it is read-only to users (their own work lives in user_phonemes), so each
+# (re-)install replaces it completely and every revised pronunciation or voice in the file reaches existing users.
+# Without this, INSERT IGNORE would skip every phrase already present and only brand-new phrases would arrive.
+"${PROCONN[@]}" -e "truncate table global_phonemes" 1>&2 2>/dev/null
+
 # Run the import to populate global_phonemes
 "${PROCONN[@]}" < "$CONFDIR/db/global_phonemes.sql" 1>&2 2>/dev/null
 
