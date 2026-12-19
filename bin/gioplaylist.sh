@@ -13,7 +13,7 @@ IFS=$'\n'
 PLAYLIST=()
 for i in "$CONFDIR/play/"*.play; do
   [[ -e $i ]] || continue	
-  PLAYNM="$(gbasename $i)"; PLAYNM="${PLAYNM%.*}"
+  PLAYNM="$(gbasename "$i")"; PLAYNM="${PLAYNM%.*}"
   PLAYLIST+=("$PLAYNM" "$PLAYNM" off)
 done
 if ((${#PLAYLIST[@]} == 0)); then
