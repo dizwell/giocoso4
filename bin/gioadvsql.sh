@@ -56,7 +56,7 @@ fi
 }
 
 function store_query {
-if [[ $( echo "$VALIDDIRS" | wc -l) -gt 1 && $USE_STORED -eq 0 ]]; then
+if [[ $( echo "$VALIDDIRS" | wc -l) -gt 2 && $USE_STORED -eq 0 ]]; then
   QUERYNAME=" Query name here (Ctrl+U to clear) "
   dialog --yesno "Do you want to save this query as a Stored Query for future use?" 10 30
   dialog_status=$?
