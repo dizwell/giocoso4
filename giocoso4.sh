@@ -320,7 +320,7 @@ if [[ ${#displaycomment} -gt 330 ]]; then displaycomment="${displaycomment::330}
 displaycomp=$($METAFLAC $UTFCHARS --show-tag=Artist "$f" 2>/dev/null | $SEDPROG s/.*=//g); THISARTIST="$displaycomp"
 displaywork=$($METAFLAC $UTFCHARS --show-tag=Album "$f" 2>/dev/null | $SEDPROG s/.*=//g); THISALBUM="$displaywork"
 THISDISTINGUISHED_ARTIST=$($METAFLAC $UTFCHARS --show-tag=Performer "$f" 2>/dev/null | $SEDPROG s/.*=//g)
-displaywork=${displaywork%%(*}
+displaywork=${displaywork%(*}
 FULLWORKNAME=$displaywork
 probeattributes=$($FFPROBE -hide_banner "$f" |& $GREPPROG Stream | $GREPPROG Audio)
 displayhertz=$(echo "$probeattributes" | awk '{print $5 $6}')

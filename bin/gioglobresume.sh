@@ -97,7 +97,7 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
   displaycomp=$($METAFLAC $UTFCHARS --show-tag=Artist "$f" 2>/dev/null | $SEDPROG 's/.*=//g' 2>/dev/null); THISARTIST="$displaycomp"
   displaywork=$($METAFLAC $UTFCHARS --show-tag=Album "$f" 2>/dev/null | $SEDPROG 's/.*=//g' 2>/dev/null); THISALBUM="$displaywork"
   THISDISTINGUISHED_ARTIST=$($METAFLAC $UTFCHARS --show-tag=Performer "$f" 2>/dev/null | $SEDPROG 's/.*=//g' 2>/dev/null)
-  displaywork=${displaywork%%(*}
+  displaywork=${displaywork%(*}
   FULLWORKNAME=$displaywork
   probeattributes=$($FFPROBE -hide_banner "$f" |& $GREPPROG Stream | $GREPPROG Audio)
   displayhertz=$(echo "$probeattributes" | awk '{print $5 $6}')

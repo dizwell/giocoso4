@@ -358,7 +358,7 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
               plgkey=${plgline%%@*}; plgvalue=${plgline#*@}
               case $plgkey in
                 "Composer"           ) COMPOSER=$plgvalue;;
-                "Recording"          ) RECORDING=${plgvalue%%(*}; RECORDING_YEAR=${plgvalue: -5:4};;
+                "Recording"          ) RECORDING=${plgvalue%(*}; RECORDING_YEAR=${plgvalue: -5:4};;
                 "Distinguishing"     ) DISTART=$plgvalue;;
                 "Performers"         ) PERFORMERS=$plgvalue;;
                 "Previous plays"     ) PREVIOUS_PLAYS=$plgvalue;;
