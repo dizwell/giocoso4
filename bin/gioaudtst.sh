@@ -8,13 +8,22 @@ dialog --stdout --backtitle "Giocoso Audio Test" --msgbox "Your current Audio De
 
 clear
 MESSAGE="Now playing an audio sample..."
+# The sample goes wherever real playback would send music (giocoso4.sh), including a PulseAudio server on another machine
 if [[ $OSFAMILY == *MACOS* ]]; then
-  $FFMPEG -nostdin -hide_banner -i "$CONFDIR/art/testaudio.flac" -max_muxing_queue_size 900000 -f audiotoolbox -  > "$CONFDIR/txt/ffmpeg-error.log" 2>&1 & spinner $! # Do this if macOS
+  if [[ $FORCE_PULSE -eq 1 ]]; then
+    "${PULSEENV[@]}" $FFMPEG -nostdin -hide_banner -i "$CONFDIR/art/testaudio.flac" -max_muxing_queue_size 900000 -f pulse "default?async=1" > "$CONFDIR/txt/ffmpeg-error.log" 2>&1 & spinner $! # macOS, PulseAudio forced
+  else
+    $FFMPEG -nostdin -hide_banner -i "$CONFDIR/art/testaudio.flac" -max_muxing_queue_size 900000 -f audiotoolbox -  > "$CONFDIR/txt/ffmpeg-error.log" 2>&1 & spinner $! # Do this if macOS
+  fi
 elif [[ $(uname -a) == *microsoft* ]]; then
-  $FFMPEG -nostdin -hide_banner -i "$CONFDIR/art/testaudio.flac" -max_muxing_queue_size 900000 -f pulse -  > "$CONFDIR/txt/ffmpeg-error.log" 2>&1 & spinner $!  # Do this if running in WSL2/Windows
+  if [[ $FORCE_PULSE -eq 1 ]]; then
+    "${PULSEENV[@]}" $FFMPEG -nostdin -hide_banner -i "$CONFDIR/art/testaudio.flac" -max_muxing_queue_size 900000 -f pulse -  > "$CONFDIR/txt/ffmpeg-error.log" 2>&1 & spinner $!  # WSL2/Windows, PulseAudio forced
+  else
+    $FFMPEG -nostdin -hide_banner -i "$CONFDIR/art/testaudio.flac" -max_muxing_queue_size 900000 -f pulse -  > "$CONFDIR/txt/ffmpeg-error.log" 2>&1 & spinner $!  # Do this if running in WSL2/Windows
+  fi
 else
   if [[ $FORCE_PULSE -eq 1 ]]; then
-    $FFMPEG -nostdin -hide_banner -i "$CONFDIR/art/testaudio.flac" -max_muxing_queue_size 900000 -f pulse -  > "$CONFDIR/txt/ffmpeg-error.log" 2>&1 & spinner $! # Do this if wanting to do network client/server
+    "${PULSEENV[@]}" $FFMPEG -nostdin -hide_banner -i "$CONFDIR/art/testaudio.flac" -max_muxing_queue_size 900000 -f pulse -  > "$CONFDIR/txt/ffmpeg-error.log" 2>&1 & spinner $! # Do this if wanting to do network client/server
   else
     $FFMPEG -nostdin -hide_banner -i "$CONFDIR/art/testaudio.flac" -max_muxing_queue_size 900000 -f alsa "$AUDIODEVICE" > "$CONFDIR/txt/ffmpeg-error.log" 2>&1 & spinner $! # Do this if on regular Linux
   fi
