@@ -408,7 +408,7 @@ order by
   "${PROCONN[@]}" -e "create or replace view threshold as (select cast(1 as float)/(select count(distinct composer) from global_recordings)*100 as threshold_value)" 1>&2 2>/dev/null
   "${PROCONN[@]}" -e "create or replace view notes as select gr.rechashvalue, gr.composer as Composer, gr.composition as Composition, gn.notes as Long_Notes from global_notes gn, global_recordings gr where gr.rechashvalue=gn.rechashvalue" 1>&2 2>/dev/null
   "${PROCONN[@]}" -e "create or replace view composition_partitions as select rank() over (partition by composer order by rand()) as ranking, composer, filesuffix, duration, rechashvalue from global_recordings order by composer, ranking" 1>&2 2>/dev/null
-  "${PROCONN[@]}" -e "create view composer_daysago as select composer, datediff(curdate(), date(max(playdate))) as DaysAgo from global_plays group by composer" 1>&2 2>/dev/null  
+  "${PROCONN[@]}" -e "drop view if exists composer_daysago" 1>&2 2>/dev/null      # G37: an old, unused view (removed from existing databases)
   "${PROCONN[@]}" -e "create or replace view underplayed_composers as with base as (select composer, datediff(curdate(), date(max(playdate))) as LPN from global_plays group by composer), ranked as (select composer, LPN, row_number() over (order by LPN desc) as rn, count(*) over () as total_composers from base) select composer, lpn from ranked where rn<=ceil(total_composers*.03)" 1>&2 2>/dev/null
 
   "${PROCONN[@]}" -e "create or replace view agg_stats as select 1 as 'Statnum', 'Unique Composers' as 'Statdesc', count(distinct composer) as 'Count' from global_recordings union
