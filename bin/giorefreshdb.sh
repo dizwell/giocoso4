@@ -279,6 +279,19 @@ function clear_tracks {
 "${PROCONN[@]}" -N -B -e "delete from tracks;" 2>/dev/null
 }
 
+function record_recording_numbers {
+# Keeps a one-row-per-day history of how many recordings the database holds (G28).
+# First, any days missed since the latest row (no scan was run on them) are filled in with that latest row's count,
+# so the history has no gaps. Then today's row is written, or overwritten if an earlier scan today already wrote one.
+local LASTDAY LASTCOUNT GAP VALS="" i
+read -r LASTDAY LASTCOUNT GAP < <("${PROCONN[@]}" -N -B -e "select day, num_recordings, datediff(curdate(), day) from recording_numbers order by day desc limit 1" 2>/dev/null)
+if [[ $GAP =~ ^[0-9]+$ ]] && (( GAP > 1 )); then
+  for (( i=1; i<GAP; i++ )); do VALS+="(date_add('$LASTDAY', interval $i day), $LASTCOUNT),"; done
+  "${PROCONN[@]}" -e "insert ignore into recording_numbers (day, num_recordings) values ${VALS%,}" 1>&2 2>/dev/null
+fi
+"${PROCONN[@]}" -e "insert into recording_numbers (day, num_recordings) select curdate(), count(*) from global_recordings on duplicate key update num_recordings=values(num_recordings)" 1>&2 2>/dev/null
+}
+
 # ==============================================================
 # Functional code starts here
 # ==============================================================
@@ -363,6 +376,7 @@ if [[ $GOODMUSIC -eq 1 ]]; then
   fi
   
   clear_tracks
+  if [[ $REFRESHSTOPPED -eq 0 && ( $REFRESH_TYPE == "fast" || $REFRESH_TYPE == "full" ) ]]; then record_recording_numbers; fi
 
   if [[ $REFRESHSTOPPED -eq 1 ]]; then
     :                                                                 # check_data_loss has already said why (on screen and in the log)
