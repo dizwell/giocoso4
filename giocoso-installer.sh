@@ -21,7 +21,7 @@ clear; USERNAME=$(whoami); ERRORCOUNT=0  YPOS=6
 GIORELEASE=""    GIODISTRO=""
 NEWCONF="$HOME/.local/share/giocoso4"
 CONFDIR="$NEWCONF"
-# The installer deletes itself when it finishes or is cancelled, whatever it was saved as (sem4inst, gio4inst...),
+# The installer deletes itself when it finishes or is cancelled, whatever it was saved as (seminst, gioinst...),
 # unless it's the copy inside a program's own repository folder
 INSTALLERFILE="$0"
 if git -C "$(dirname "$INSTALLERFILE")" rev-parse --is-inside-work-tree >/dev/null 2>&1; then INSTALLERFILE=""; fi
