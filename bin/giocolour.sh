@@ -65,30 +65,33 @@ while true; do
             confalert=1
             continue
             ;;
-        1|255)  # Cancel or ESC: save all colours as their defaults
-            colour_array=("${defaults[@]}")
+        1|255)  # Cancel or ESC: leave the colours exactly as they were, saving nothing
+            COLOURCANCEL=1
             break
             ;;
     esac
 done
 
 # Assign array elements to meaningful variables
-HOTKEY_VAL="${colour_array[0]}"
-DRAWLINES_VAL="${colour_array[1]}"
-MAINTEXT_VAL="${colour_array[2]}"
-LOGO_VAL="${colour_array[3]}"
-INFOTEXT_VAL="${colour_array[4]}"
-SPINNER_VAL="${colour_array[5]}"
-ALERT_VAL="${colour_array[6]}"
+if [[ $COLOURCANCEL -ne 1 ]]; then                  # Only save (and re-read the settings) when OK was pressed
+  HOTKEY_VAL="${colour_array[0]}"
+  DRAWLINES_VAL="${colour_array[1]}"
+  MAINTEXT_VAL="${colour_array[2]}"
+  LOGO_VAL="${colour_array[3]}"
+  INFOTEXT_VAL="${colour_array[4]}"
+  SPINNER_VAL="${colour_array[5]}"
+  ALERT_VAL="${colour_array[6]}"
 
-$SEDPROG -i \
-  -e "s/^HOTKEY=.*/HOTKEY=$HOTKEY_VAL/" \
-  -e "s/^DRAWLINES=.*/DRAWLINES=$DRAWLINES_VAL/" \
-  -e "s/^MAINTEXT=.*/MAINTEXT=$MAINTEXT_VAL/" \
-  -e "s/^LOGO=.*/LOGO=$LOGO_VAL/" \
-  -e "s/^INFOTEXT=.*/INFOTEXT=$INFOTEXT_VAL/" \
-  -e "s/^SPINNER=.*/SPINNER=$SPINNER_VAL/" \
-  -e "s/^ALERT=.*/ALERT=$ALERT_VAL/" \
-  "$CONFFILE" 2>/dev/null
-# Re-read the configuration so the new colours take effect straight away, without a restart
-source "$CONFDIR/bin/gioparse.sh"
+  $SEDPROG -i \
+    -e "s/^HOTKEY=.*/HOTKEY=$HOTKEY_VAL/" \
+    -e "s/^DRAWLINES=.*/DRAWLINES=$DRAWLINES_VAL/" \
+    -e "s/^MAINTEXT=.*/MAINTEXT=$MAINTEXT_VAL/" \
+    -e "s/^LOGO=.*/LOGO=$LOGO_VAL/" \
+    -e "s/^INFOTEXT=.*/INFOTEXT=$INFOTEXT_VAL/" \
+    -e "s/^SPINNER=.*/SPINNER=$SPINNER_VAL/" \
+    -e "s/^ALERT=.*/ALERT=$ALERT_VAL/" \
+    "$CONFFILE" 2>/dev/null
+  # Re-read the configuration so the new colours take effect straight away, without a restart
+  source "$CONFDIR/bin/gioparse.sh"
+fi
+unset COLOURCANCEL
