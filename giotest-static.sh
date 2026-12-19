@@ -359,6 +359,37 @@ function check_hygiene {
 }
 
 # ----------------------------------------------------------------------------------------------------
+# Glibc floor (G20/SR96/N3): every bundled Linux helper program must run on RHEL 9, whose glibc is 2.34.
+# A program built on a newer system demands a newer glibc and fails there, so any program needing more
+# than 2.34 is a FAIL. Fully static programs need no glibc at all and pass.
+# ----------------------------------------------------------------------------------------------------
+GLIBCFLOOR="2.34"
+function check_glibc {
+  heading "10. Bundled Linux programs need glibc $GLIBCFLOOR at most (RHEL 9)"
+  local f need tool="" bad=()
+  if command -v readelf >/dev/null 2>&1; then tool=readelf
+  elif command -v objdump >/dev/null 2>&1; then tool=objdump
+  fi
+  if [[ -z $tool ]]; then warn "cannot check: neither readelf nor objdump is installed"; return; fi
+  local found=0
+  for f in "$ROOT"/exec/*-linux-*; do
+    [[ -f $f ]] || continue
+    found=1
+    if [[ $tool == readelf ]]; then
+      need=$(readelf -V "$f" 2>/dev/null | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -1)
+    else
+      need=$(objdump -T "$f" 2>/dev/null | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -1)
+    fi
+    [[ -z $need ]] && continue                                         # Fully static: needs no glibc
+    if [[ $(printf '%s\n%s\n' "$need" "$GLIBCFLOOR" | sort -V | tail -1) != "$GLIBCFLOOR" ]]; then
+      bad+=("exec/${f##*/} needs glibc $need")
+    fi
+  done
+  if [[ $found -eq 0 ]]; then warn "no Linux programs found in $ROOT/exec"; return; fi
+  if [[ ${#bad[@]} -eq 0 ]]; then pass "every bundled Linux program runs on glibc $GLIBCFLOOR or is fully static"; else fail "bundled Linux programs need a newer glibc than RHEL 9's $GLIBCFLOOR" "${bad[@]}"; fi
+}
+
+# ----------------------------------------------------------------------------------------------------
 echo "Giocoso static checks"
 echo "Root: $ROOT   (scripts in: ${BIN#$ROOT/}${BIN:+ })   Scripts examined: ${#ALL[@]}"
 check_syntax
@@ -370,6 +401,7 @@ check_gotchas
 check_functions
 check_variables
 check_hygiene
+check_glibc
 echo
 echo "Result: $PASSES passed, $WARNS warning(s), $FAILS failure(s)"
 [[ $FAILS -eq 0 ]]
