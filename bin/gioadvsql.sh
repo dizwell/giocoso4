@@ -3,8 +3,7 @@
 #
 # gioadvsql: routine for displaying a form into which
 # a SQL statement can be typed for music-playing purposes.
-# Submitted SQL is cleansed of 'delete', 'drop', 'create' and 
-#'update' keywords along with semi-colons.
+# Submitted SQL is cleansed of semi-colons and backslashes.
 #
 ####################################################################
 STOREDQUERIES=0
