@@ -181,6 +181,7 @@ if [[ $exitStatus -eq 3 ]]; then  								# They've pressed the 'Reset to defaul
   CONFPULSEAUDIO="no"	;	confpulseaudio="$CONFPULSEAUDIO"
   CONFRPG="yes"			;	confrpg="$CONFRPG"
   CONFVOICE="no"		;	confvoice="$CONFVOICE"
+  CONFVSPEED="160"		;	confvspeed="$CONFVSPEED"
   yesno_parameters; return $?
 else
   readarray -t yornparams < "$CONFDIR/tmp/yornparams" 2>/dev/null
