@@ -21,16 +21,21 @@ fi
 
 function new_query {
 USE_STORED=0
-dialog --backtitle "Giocoso Advanced SQL Selection" --title "  Type a WHERE clause below " --editbox "$FILENAME" 12 90 2>"$FILENAME"
+# The box opens with the last query submitted, laid out as it was typed. Its answer goes to a separate file (a box can't
+# read and write the same file: the shell empties it before the box opens), which replaces the saved query only on OK
+touch "$FILENAME"
+dialog --backtitle "Giocoso Advanced SQL Selection" --title "  Type a WHERE clause below " --editbox "$FILENAME" 12 90 2>"$FILENAME.new"
 exitStatus=$?
 if [[ $exitStatus -eq 0 ]]; then
-  $SEDPROG -i ':a;N;$!ba;s/\n/ /g' "$FILENAME" 2>/dev/null     # Turns a multi-line query into a single line of text, which is needed to parse correctly.
-  readarray -t sqlfilter < "$CONFDIR/tmp/sqlfilter.txt" 2>/dev/null
-  SQLTXT="${sqlfilter[0]}"
+  mv -f "$FILENAME.new" "$FILENAME"
+  SQLTXT=$(tr '\n' ' ' < "$FILENAME")                         # One line of text for running: the saved copy keeps its line breaks
+  SQLTXT="${SQLTXT%"${SQLTXT##*[![:space:]]}"}"                 # No trailing spaces
   # Only semicolons are removed, so no second statement can be added. Words such as "drop" or "update" are left
   # alone: they can't do anything inside a select's where clause, and stripping them mangled names ("Raindrop").
   SQLTXT="${SQLTXT//;/}"
   echo "$SQLTXT" > "$CONFDIR/txt/advsqltext.txt"
+else
+  rm -f "$FILENAME.new"                                        # Cancel or ESC: the saved query stays as it was
 fi
 }
 
