@@ -30,8 +30,8 @@ while true; do
         --backtitle "Giocoso Colour Picker" \
         --title " Select your colour palette " \
         --ok-label "OK" \
-        --extra-button --extra-label "Reset to Defaults" \
-        --form "\n\n$PALETTE\n\n" 20 80 7 \
+        --extra-button --extra-label "Load Defaults" \
+        --form "\n\n$PALETTE\n\n  Load Defaults fills in the boxes: press OK to apply them." 20 80 7 \
         "Hotkey Initials (defaults to 11):"      1 1  "$confhotkey" 1 55 5 0 \
         "Box/Line-draw characters (defaults to 2):" 2 1  "$confdrawlines" 2 55 5 0 \
         "Menu option text (defaults to 15):"     3 1  "$confmaintext" 3 55 5 0 \
@@ -55,7 +55,7 @@ while true; do
             done
             break
             ;;
-        3)  # Extra button pressed = Reset to Defaults
+        3)  # Extra button pressed = Load Defaults: fill the boxes with the defaults, applied only when OK is pressed
             confhotkey=11
             confdrawlines=2
             confmaintext=15
