@@ -12,12 +12,7 @@ tput cvvis
 if ! [[ -d $CONFDIR/tmp ]]; then mkdir -p "$CONFDIR/tmp" 2>/dev/null; fi
 FILENAME="$CONFDIR/tmp/sqlfilter.txt"
 
-if ! [[ -f $FILENAME ]]; then
-  touch "$FILENAME"
-else
-  rm -f "$FILENAME"
-  touch "$FILENAME"
-fi
+touch "$FILENAME"                    # Kept between visits: the box opens with the last query submitted
 
 function new_query {
 USE_STORED=0
