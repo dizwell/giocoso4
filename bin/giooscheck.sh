@@ -962,14 +962,29 @@ case $OSFAMILY in
       sudo chmod -R u=rwX,go=rX /usr/local/bin
     fi
     
-     while true; do
-      echo "    Do you want to use Homebrew (h) or Macports (m) as your package installer?"
-      echo "    Note that whatever you choose here must have already been installed by you, manually."
-      echo "    Do not mix package installers: if you've already used one or the other, stick"
-      echo "    to that one now. If you have a free choice, choose Macports for older machines"
-      echo "    and for the fact that it's *much* faster to complete!"
+    # Work out which package manager is installed: only if both are does the user need to be asked
+    AUTOPICK=""
+    if command -v brew >/dev/null 2>&1 && ! command -v port >/dev/null 2>&1; then AUTOPICK=h; fi
+    if command -v port >/dev/null 2>&1 && ! command -v brew >/dev/null 2>&1; then AUTOPICK=m; fi
+    if ! command -v brew >/dev/null 2>&1 && ! command -v port >/dev/null 2>&1; then
+      echo "    Neither Homebrew nor Macports appears to be installed on this system. One or the other"
+      echo "    is needed: install it first, manually, before trying to re-run this installer."
       echo ""
-      tput setaf ${ALERT:-1}; read -n 1 -p "    Homebrew or Macports, then? (h/m): " input; tput setaf ${MAINTEXT:-11}
+      exit 1
+    fi
+
+     while true; do
+      if [[ -n $AUTOPICK ]]; then
+        input=$AUTOPICK                  # Only one package manager is installed, so there's no need to ask
+      else
+        echo "    Do you want to use Homebrew (h) or Macports (m) as your package installer?"
+        echo "    Note that whatever you choose here must have already been installed by you, manually."
+        echo "    Do not mix package installers: if you've already used one or the other, stick"
+        echo "    to that one now. If you have a free choice, choose Macports for older machines"
+        echo "    and for the fact that it's *much* faster to complete!"
+        echo ""
+        tput setaf ${ALERT:-1}; read -n 1 -p "    Homebrew or Macports, then? (h/m): " input; tput setaf ${MAINTEXT:-11}
+      fi
       case "$input" in
        [hH])
          if command -v brew >/dev/null 2>&1; then
