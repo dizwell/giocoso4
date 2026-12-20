@@ -179,7 +179,7 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
   counter=0
   for i in "${!performers[@]}"; do
     ((counter++))
-    tput cup $((7 + $counter + $lastline_reached)) 4; echo -en "${performers[$i]}"
+    tput cup $((6 + $counter + $lastline_reached)) 4; echo -en "${performers[$i]}"
   done
 
   erase_logo
