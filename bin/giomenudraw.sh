@@ -127,7 +127,7 @@ tput setaf $DRAWLINES; echo -e "┌───────────────
 │                                                 │
 └─────────────────────────────────────────────────┘"
 tput cup  1 4; tput setaf $SPINNER; echo -en "♬♪ "; tput setaf $LOGO; echo -en "Giocoso: The Classical Music Player"; tput setaf $SPINNER; echo -en " ♬♪"
-tput cup  2 4; tput setaf $LOGO; echo "Minimal Player - Version $PROGVERSION"
+tput cup  2 4; tput setaf $LOGO; echo "Remote Control - Version $PROGVERSION"
 tput cup 23 4; tput setaf $LOGO; echo -en "PulseAudio Server: "; tput setaf $INFOTEXT; echo -en "$PULSESERVER"
 }
 

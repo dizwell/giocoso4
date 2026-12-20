@@ -540,7 +540,7 @@ if [[ $DIRECT_PLAY -eq  0 ]]; then
   else
     echo -en "\033]0; Now playing: $TERMTITLE \007\c"						# Setting terminal's titlebar
   fi
-else    # True for minimal player
+else    # True for remote control (minig)
   source "$CONFDIR/bin/gioart.sh" "$displaycomp" "$displaywork"				# Create a displayable piece of album art+caption
   WORKNAMELength=${#FULLWORKNAME}; WORKNAMELines=$(( (WORKNAMELength + 45) / 45 ))	# Some maths to work out how many lines something takes, assuming a display width of 45 characters.
   tput cup  5 4; echo -en "                                              "
