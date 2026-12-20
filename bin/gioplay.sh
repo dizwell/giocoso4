@@ -4,7 +4,14 @@
 # gioplay.sh: A function to initiate various play modes
 #
 ####################################################################
+# Every play run starts clean: a Terminate (or Autostop, Skip, Repeat) pressed during the last piece of an earlier run
+# would otherwise still be lying about, and stop the new run before it plays anything
+function clear_play_flags {
+rm -f "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/skip.txt" "$CONFDIR/txt/repeat.txt" >/dev/null 2>&1
+}
+
 function play_default {
+clear_play_flags                                           # A fresh run: no Terminate, Autostop, Skip or Repeat left over from the last one
 RESULTLIMIT=$SELECTIONS
 MAXLOOPS=0; PLAYS=1
 
@@ -63,6 +70,7 @@ rm -rf "$CONFDIR/txt/searchfilter.txt" 2>/dev/null
 }
 
 function play_filter {
+clear_play_flags                                           # A fresh run: no Terminate, Autostop, Skip or Repeat left over from the last one
 LINENUM=1; PLAYS=1; DIRECT_PLAY=0; LINESELECTIONS=0; RECORDPLAY=0; tput civis
 source "$CONFDIR/bin/giofilter.sh"                               # Invokes the user-input screen for selections to be made
 
@@ -112,6 +120,7 @@ INVALIDFLAC=0                                              # Re-setting bad FLAC
 }
 
 function play_sql {
+clear_play_flags                                           # A fresh run: no Terminate, Autostop, Skip or Repeat left over from the last one
 LINENUM=1; PLAYS=1; DIRECT_PLAY=0; tput civis
 source "$CONFDIR/bin/gioadvsql.sh"
 if [[ $SQLCANCELLED -eq 1 ]]; then return; fi
@@ -161,6 +170,7 @@ INVALIDFLAC=0                                              # Re-setting bad FLAC
 }
 
 function play_direct {
+clear_play_flags                                           # A fresh run: no Terminate, Autostop, Skip or Repeat left over from the last one
 # A direct play plays one chosen folder and nothing else: it may not be catalogued, so nothing is written to the
 # database (no play recorded, no notes, no pause) and the only controls are Terminate, Repeat and Exit. When it
 # finishes, it returns to the Play menu (or, with Repeat on, plays the same folder again).
@@ -204,6 +214,7 @@ INVALIDFLAC=0                                           # Re-setting bad FLAC in
 }
 
 function play_playlist {
+clear_play_flags                                           # A fresh run: no Terminate, Autostop, Skip or Repeat left over from the last one
 LINENUM=1; PLAYS=1; DIRECT_PLAY=0; LINESELECTIONS=0; tput civis
 source "$CONFDIR/bin/gioplaylist.sh" || return
 
