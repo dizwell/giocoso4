@@ -26,7 +26,7 @@ else
 fi
 
 if [[ -z $CONNECTEDTO ]]; then                     # No database server answered: say so, rather than claim a connection
-  DISPLAYHOST="$(tput setaf $ALERT)No database found at $MYSQLIP"
+  DISPLAYHOST="$(tput setaf $ALERT)No database available at $MYSQLIP"
 elif [[ $CONNECTEDTO == "$THISHOST" ]]; then 
   DISPLAYHOST="Connected to $(tput setaf $INFOTEXT)$THISHOST $(tput setaf $LOGO)as own client"
 else
