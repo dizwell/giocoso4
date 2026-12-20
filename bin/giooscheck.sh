@@ -60,7 +60,7 @@ fi
 }
 
 function determine_role {
-if dialog --title " Determining Giocoso Role " --yes-label "Server" --no-label "Client" --yesno "\nIs this installation going to run its own music database? Or is it going to use a music database running on another machine somewhere on your home network?\n\nIf you are going to run your own database, choose the Server role for this installation. If you are going to connect to another database running remotely, choose the Client role instead." 13 80; then
+if dialog --backtitle "Determining Giocoso Role" --title " Choose a role for this installation " --yes-label "Server" --no-label "Client" --yesno "\nIs this installation going to run its own music database? Or is it going to use a music database running on another machine somewhere on your home network?\n\nIf you are going to run your own database, choose the Server role for this installation. If you are going to connect to another database running remotely, choose the Client role instead." 13 80; then
   GIOSERVER="yes"
 else
   GIOSERVER="no"
