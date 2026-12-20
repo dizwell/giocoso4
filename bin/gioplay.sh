@@ -4,12 +4,6 @@
 # gioplay.sh: A function to initiate various play modes
 #
 ####################################################################
-# Every play run starts clean: a Terminate (or Autostop, Skip, Repeat) pressed during the last piece of an earlier run
-# would otherwise still be lying about, and stop the new run before it plays anything
-function clear_play_flags {
-rm -f "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/skip.txt" "$CONFDIR/txt/repeat.txt" >/dev/null 2>&1
-}
-
 function play_default {
 clear_play_flags                                           # A fresh run: no Terminate, Autostop, Skip or Repeat left over from the last one
 RESULTLIMIT=$SELECTIONS

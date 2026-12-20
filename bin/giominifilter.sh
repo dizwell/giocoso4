@@ -114,6 +114,7 @@ fi
 }
 
 function play_filter {
+clear_play_flags                                           # A fresh run: no Terminate, Autostop, Skip or Repeat left over from the last one
 MAXLOOPS=0; PLAYS=1
 MAXLOOPS=$(cat "$CONFDIR/txt/searchfilter.txt" | wc -l)
 

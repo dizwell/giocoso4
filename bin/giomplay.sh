@@ -6,6 +6,7 @@
 #
 ####################################################################
 function play_default {
+clear_play_flags                                           # A fresh run: no Terminate, Autostop, Skip or Repeat left over from the last one
 RESULTLIMIT=$SELECTIONS
 MAXLOOPS=0; PLAYS=1
 
