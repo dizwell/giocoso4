@@ -625,7 +625,7 @@ case $OSFAMILY in
       sudo xbps-install -Sf -y "$pkg" >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$pkg" || echo "$pkg" >> "$FAILEDPKGS"
       sleep 0.1
     done
-    ) | dialog --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
+    ) | dialog --backtitle "Giocoso Software Install" --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
 
 	maria_components
 	sudo xbps-install -Sf -y "$MARIA_PKG" >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$MARIA_PKG" || echo "$MARIA_PKG" >> "$FAILEDPKGS"
@@ -633,7 +633,7 @@ case $OSFAMILY in
     create_db
     
     # Confirmation when concluded
-    report_failed_pkgs || dialog --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
+    report_failed_pkgs || dialog --backtitle "Giocoso Software Install" --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
   fi
   GREPPROG=grep  SEDPROG=sed  DATEPROG=date  MD5PROG=md5sum  FDPROG=fd
   ;;
@@ -673,7 +673,7 @@ case $OSFAMILY in
       sudo pacman -S --noconfirm "$pkg"  >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$pkg" || echo "$pkg" >> "$FAILEDPKGS"
       sleep 0.1
     done
-    ) | dialog --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
+    ) | dialog --backtitle "Giocoso Software Install" --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
 
 	maria_components
 	sudo pacman -S --noconfirm "$MARIA_PKG"  >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$MARIA_PKG" || echo "$MARIA_PKG" >> "$FAILEDPKGS"
@@ -681,7 +681,7 @@ case $OSFAMILY in
 	create_db
 	
     # Confirmation when concluded
-    report_failed_pkgs || dialog --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
+    report_failed_pkgs || dialog --backtitle "Giocoso Software Install" --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
   fi
   GREPPROG=grep  SEDPROG=sed  DATEPROG=date  MD5PROG=md5sum  FDPROG=fd
   ;;
@@ -725,7 +725,7 @@ case $OSFAMILY in
       sudo apt-get -o DPkg::Lock::Timeout=300 -y install "$pkg"  >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$pkg" || echo "$pkg" >> "$FAILEDPKGS"
       sleep 0.1
     done
-    ) | dialog --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
+    ) | dialog --backtitle "Giocoso Software Install" --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
 
 	maria_components
 	sudo apt-get -o DPkg::Lock::Timeout=300 -y install "$MARIA_PKG"  >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$MARIA_PKG" || echo "$MARIA_PKG" >> "$FAILEDPKGS"
@@ -733,7 +733,7 @@ case $OSFAMILY in
     create_db
     
     # Confirmation when concluded
-    report_failed_pkgs || dialog --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
+    report_failed_pkgs || dialog --backtitle "Giocoso Software Install" --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
   fi
   GREPPROG=grep  SEDPROG=sed  DATEPROG=date  MD5PROG=md5sum  FDPROG=fdfind
   ;;
@@ -771,14 +771,14 @@ case $OSFAMILY in
       sudo apt-get -o DPkg::Lock::Timeout=300 -y install "$pkg"  >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$pkg" || echo "$pkg" >> "$FAILEDPKGS"
       sleep 0.1
     done
-    ) | dialog --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
+    ) | dialog --backtitle "Giocoso Software Install" --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
 	maria_components
 	sudo apt-get -o DPkg::Lock::Timeout=300 -y install "$MARIA_PKG"  >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$MARIA_PKG" || echo "$MARIA_PKG" >> "$FAILEDPKGS"
 	initialise_db
 	create_db
 	
     # Confirmation when concluded
-    report_failed_pkgs || dialog --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
+    report_failed_pkgs || dialog --backtitle "Giocoso Software Install" --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
   fi
   GREPPROG=grep  SEDPROG=sed  DATEPROG=date  MD5PROG=md5sum  FDPROG=fdfind
   ;;
@@ -822,14 +822,14 @@ case $OSFAMILY in
       sudo apt-get -o DPkg::Lock::Timeout=300 -y install "$pkg"  >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$pkg" || echo "$pkg" >> "$FAILEDPKGS"
       sleep 0.1
     done
-    ) | dialog --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
+    ) | dialog --backtitle "Giocoso Software Install" --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
 	maria_components
 	sudo apt-get -o DPkg::Lock::Timeout=300 -y install "$MARIA_PKG"  >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$MARIA_PKG" || echo "$MARIA_PKG" >> "$FAILEDPKGS"
 	initialise_db
 	create_db
 	
     # Confirmation when concluded
-    report_failed_pkgs || dialog --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
+    report_failed_pkgs || dialog --backtitle "Giocoso Software Install" --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
   fi
   GREPPROG=grep SEDPROG=sed DATEPROG=date MD5PROG=md5sum FDPROG=fdfind
   ;;
@@ -872,7 +872,7 @@ case $OSFAMILY in
       dnf_retry -y install "$pkg" --allowerasing || pkg_installed "$pkg" || echo "$pkg" >> "$FAILEDPKGS"
       sleep 0.1
     done
-    ) | dialog --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
+    ) | dialog --backtitle "Giocoso Software Install" --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
 
 	maria_components
 	dnf_retry -y install "$MARIA_PKG" --allowerasing || pkg_installed "$MARIA_PKG" || echo "$MARIA_PKG" >> "$FAILEDPKGS"
@@ -880,7 +880,7 @@ case $OSFAMILY in
 	create_db
 	
     # Confirmation when concluded
-    report_failed_pkgs || dialog --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
+    report_failed_pkgs || dialog --backtitle "Giocoso Software Install" --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
   fi
   GREPPROG=grep  SEDPROG=sed  DATEPROG=date  MD5PROG=md5sum FDPROG=fd
   ;;
@@ -930,7 +930,7 @@ case $OSFAMILY in
       dnf_retry -y install "$pkg" --allowerasing || pkg_installed "$pkg" || echo "$pkg" >> "$FAILEDPKGS"
       sleep 0.1
     done
-    ) | dialog --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
+    ) | dialog --backtitle "Giocoso Software Install" --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient..." 12 70
 
 	maria_components
 	dnf_retry -y install "$MARIA_PKG" --allowerasing || pkg_installed "$MARIA_PKG" || echo "$MARIA_PKG" >> "$FAILEDPKGS"
@@ -938,7 +938,7 @@ case $OSFAMILY in
     create_db
     
     # Confirmation when concluded
-    report_failed_pkgs || dialog --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
+    report_failed_pkgs || dialog --backtitle "Giocoso Software Install" --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
   fi
   GREPPROG=grep  SEDPROG=sed  DATEPROG=date  MD5PROG=md5sum FDPROG=fd
   ;;
@@ -1038,7 +1038,7 @@ case $OSFAMILY in
       
       sleep 0.1
     done
-    ) | dialog --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient...\nPress no keys until prompted!!" 12 70
+    ) | dialog --backtitle "Giocoso Software Install" --title " Installing Giocoso's Software Dependencies " --gauge "\\n\\nInstallation may take some time. Please be patient...\nPress no keys until prompted!!" 12 70
 
 	maria_components
     if [[ $pkgmanager == "homebrew" ]]; then
@@ -1053,7 +1053,7 @@ case $OSFAMILY in
     create_db
     
     # Confirmation when concluded
-    report_failed_pkgs || dialog --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
+    report_failed_pkgs || dialog --backtitle "Giocoso Software Install" --title " Software Dependencies Installation Completed " --msgbox "\\n\\nAll Giocoso's software dependencies have been installed.\\n\\nClick OK to proceed." 12 70
   fi
   GREPPROG=ggrep  SEDPROG=gsed  DATEPROG=gdate  MD5PROG=md5sum  FDPROG=fd
   ;;
