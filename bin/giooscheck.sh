@@ -321,7 +321,7 @@ if [[ $GIOSERVER == "yes" ]]; then
   "${PROCONN[@]}" -e "create table if not exists global_notes (rechashvalue varchar(128) not null primary key, notes longtext default null)" 1>&2 2>/dev/null
 
   # global_pauses
-  "${PROCONN[@]}" -e "create table if not exists global_pauses (rechashvalue varchar(128) not null primary key, current_play_location decimal(15,6) default null)" 1>&2 2>/dev/null
+  "${PROCONN[@]}" -e "create table if not exists global_pauses (rechashvalue varchar(128) not null primary key, current_play_location decimal(15,6) default null, paused_at datetime default null)" 1>&2 2>/dev/null
 
   # global_phonemes
   "${PROCONN[@]}" -e "create table if not exists global_phonemes (phrase varchar(128) not null, voice varchar(32) default null, phoneme varchar(256) default null, primary key (phrase))" 1>&2 2>/dev/null

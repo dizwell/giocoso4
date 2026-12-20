@@ -9,7 +9,7 @@
 #
 ####################################################################
 [[ $DIRECT_PLAY -eq 1 ]] && trap minig_hangup SIGHUP   # minig: playback is running and immune to a dropped connection; restore minig's handler
-rm -f "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/repeat.txt" 2>/dev/null
+rm -f "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/repeat.txt" "$CONFDIR/txt/pause.txt" 2>/dev/null
 STARTEDPLAYING=$($DATEPROG +'%H:%M:%S')             # Invariant 'now' in hh:mm:ss format, indicating when this play started
 PID=$(pgrep -f "$FFNAME -stats_period 1")            # Process ID of the playing session
 unset ENDING_TIME
@@ -166,13 +166,21 @@ while [[ -f $CONFDIR/txt/nowplaying.txt ]]; do
       2|t|T ) footer_line Terminate; tput cup 25 4; echo -e "$FOOTER"; source "$CONFDIR/bin/giocontrol.sh" terminate;;
       3|s|S ) if [[ $FOLDERPLAY -ne 1 ]]; then footer_line Skip; tput cup 25 4; echo -e "$FOOTER"; source "$CONFDIR/bin/giocontrol.sh" skip; fi;;
       4|r|R ) tput cup 25 4; source "$CONFDIR/bin/giocontrol.sh" repeat;;
-  5|p|P|" " ) if [[ $DIRECT_PLAY -eq 0 && $FOLDERPLAY -ne 1 ]]; then tput cup 25 4; source "$CONFDIR/bin/giocontrol.sh" pause; fi;;
+  5|p|P|" " ) if [[ $FOLDERPLAY -ne 1 ]]; then tput cup 25 4; source "$CONFDIR/bin/giocontrol.sh" pause; fi;;
         n|N ) if [[ $DIRECT_PLAY -eq 0 && $FOLDERPLAY -ne 1 ]]; then source "$CONFDIR/bin/gioretnote.sh" edit_existing; fi;;
         F|f ) "$OPENER" "$PLAYDIR" 2>/dev/null ;;
         K|k ) if [[ -f $PLAYDIR/booklet.pdf ]]; then "$OPENER" "$PLAYDIR/booklet.pdf" 2>/dev/null; fi ;;
     Q|q|X|x ) exit_program;;
           * ) : ;;
     esac
+  fi
+
+  # Handling Pause requests from the remote control (minig). Only this, the playing session, knows how far into
+  # the recording it is, so it does the pausing itself: the position is saved and terminate.txt is left for below
+  # ===============================================================================================================
+  if [[ -f $CONFDIR/txt/pause.txt ]]; then
+    rm -f "$CONFDIR/txt/pause.txt" 2>/dev/null
+    if [[ $FOLDERPLAY -ne 1 ]]; then tput cup 25 4; source "$CONFDIR/bin/giocontrol.sh" pause; fi
   fi
 
   # Handling Autostops

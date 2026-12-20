@@ -38,6 +38,20 @@ fi
 IFS=${old_IFS}
 }
 
+function pick_latest {
+# The remote control (minig) has no room for a list: it takes the most recently paused recording. Pauses saved
+# before pauses were timed have no time, so they come after any that do, alphabetically
+pause_time_column
+CHOSENRECORD=$("${PROCONN[@]}" -N -B -e "select p.rechashvalue from global_pauses p, global_recordings r where p.rechashvalue = r.rechashvalue order by p.paused_at is null, p.paused_at desc, r.composition limit 1" 2>/dev/null)
+if [[ -n $CHOSENRECORD ]]; then
+  NOPAUSED=0
+else
+  tput cup 13 4; tput setaf "$ALERT"; echo -en "Nothing paused to resume!"
+  tput cup 14 4; read -n 1 -s -r -p "Press a key to continue."
+  NOPAUSED=1
+fi
+}
+
 function play_resume {
 LINESELECTIONS=1; SELECTIONS=1; TOTALDUR=0; duration=0
 echo "Global Resume" > "$CONFDIR/txt/searchfilter.txt"
@@ -56,7 +70,8 @@ if [[ ! -z $RESUMPTION ]]; then
 else
   # A pause whose recording isn't in global_recordings can never be resumed: remove it, so it stops counting as paused
   "${PROCONN[@]}" -e "delete from global_pauses where rechashvalue not in (select rechashvalue from global_recordings)" >/dev/null 2>&1
-  dialog --stdout --backtitle "Giocoso Global Resume" --title " Nothing found to resume! " --msgbox "\nThe music database is referencing a recording which appears not to exist, so playback can't be resumed." 10 80
+  if [[ $DIRECT_PLAY -eq 1 ]]; then MSGW=48; MSGH=12; else MSGW=80; MSGH=10; fi                 # minig's window is only 52 columns wide
+  dialog --stdout --backtitle "Giocoso Global Resume" --title " Nothing found to resume! " --msgbox "\nThe music database is referencing a recording which appears not to exist, so playback can't be resumed." $MSGH $MSGW
 fi
 rm -f "$CONFDIR/txt/searchfilter.txt" "$CONFDIR/txt/repeat.txt" 2>/dev/null    # The resumed play is over, however it ended: minig must see that, and a Repeat mustn't carry over
 }
@@ -146,47 +161,51 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
     LASTCOMPOSERPLAYED="Never"
   fi
 
-  $SEDPROG -i "s/'/'\\\''/g" "$CONFDIR/txt/giocoso-tracklist.txt" 2>/dev/null             					# Parse tracklist and replace single quotes with escaped version
-  $SEDPROG -i "s/#/'/g" "$CONFDIR/txt/giocoso-tracklist.txt" 2>/dev/null
-  source "$CONFDIR/bin/gioart.sh" "$displaycomp" "$displaywork"							# Create a displayable piece of album art+caption
-  WORKNAMELength=${#FULLWORKNAME}; WORKNAMELines=$(( (WORKNAMELength + 45) / 45 ))				# Some maths to work out how many lines something takes, assuming a display width of 45 characters.
-  tput cup  5 4; echo -en "                                              "
-  tput cup 18 4; echo -en "                                              "
-  tput cup 19 4; echo -en "                                              "
-  tput cup 20 4; echo -en "                                              "
-  tput cup 21 4; echo -en "                                              "
-  tput cup 22 4; echo -en "                                              "
-  tput cup 23 4; echo -en "                                              "
+  if [[ $DIRECT_PLAY -eq 1 ]]; then
+    display_data                                         # minig: the shared narrow layout (it also tidies the tracklist's quotes)
+  else
+    $SEDPROG -i "s/'/'\\\''/g" "$CONFDIR/txt/giocoso-tracklist.txt" 2>/dev/null             					# Parse tracklist and replace single quotes with escaped version
+    $SEDPROG -i "s/#/'/g" "$CONFDIR/txt/giocoso-tracklist.txt" 2>/dev/null
+    source "$CONFDIR/bin/gioart.sh" "$displaycomp" "$displaywork"							# Create a displayable piece of album art+caption
+    WORKNAMELength=${#FULLWORKNAME}; WORKNAMELines=$(( (WORKNAMELength + 45) / 45 ))				# Some maths to work out how many lines something takes, assuming a display width of 45 characters.
+    tput cup  5 4; echo -en "                                              "
+    tput cup 18 4; echo -en "                                              "
+    tput cup 19 4; echo -en "                                              "
+    tput cup 20 4; echo -en "                                              "
+    tput cup 21 4; echo -en "                                              "
+    tput cup 22 4; echo -en "                                              "
+    tput cup 23 4; echo -en "                                              "
 
-  tput cup 5 4; tput setaf "$MAINTEXT"; echo -en "$displaycomp$displayapostrophe"
-  tput cup 17 0; tput setaf "$DRAWLINES"; echo -en "├─────────────────────────────────────────────────┤"
-  tput cup 18 4; tput setaf "$MAINTEXT"; echo -en "Days since last play (r:c): "; tput setaf "$INFOTEXT"; echo -en "$LASTPLAYED:$LASTCOMPOSERPLAYED"
-  tput cup 19 4; tput setaf "$MAINTEXT"; echo -en "Recording Year: "; tput setaf "$INFOTEXT"; echo -en "$displaydate"
-  tput cup 20 4; tput setaf "$MAINTEXT"; echo -en "Genre: "; tput setaf "$INFOTEXT"; echo -en "$displaygenre"
-  tput cup 21 4; tput setaf "$MAINTEXT"; echo -en "Audio Tech: "; tput setaf "$INFOTEXT"; echo -en "$displayhertz/$displaydepth"
-  tput cup 22 4; tput setaf "$MAINTEXT"; echo -en "Previous plays: "; tput setaf "$INFOTEXT"; echo -en "$PREVIOUSPLAYS"
-  tput cup 23 4; tput setaf "$MAINTEXT"; echo -en "ReplayGain Applied: "; tput setaf "$INFOTEXT"; echo -en "$DISPLAYRPG"
+    tput cup 5 4; tput setaf "$MAINTEXT"; echo -en "$displaycomp$displayapostrophe"
+    tput cup 17 0; tput setaf "$DRAWLINES"; echo -en "├─────────────────────────────────────────────────┤"
+    tput cup 18 4; tput setaf "$MAINTEXT"; echo -en "Days since last play (r:c): "; tput setaf "$INFOTEXT"; echo -en "$LASTPLAYED:$LASTCOMPOSERPLAYED"
+    tput cup 19 4; tput setaf "$MAINTEXT"; echo -en "Recording Year: "; tput setaf "$INFOTEXT"; echo -en "$displaydate"
+    tput cup 20 4; tput setaf "$MAINTEXT"; echo -en "Genre: "; tput setaf "$INFOTEXT"; echo -en "$displaygenre"
+    tput cup 21 4; tput setaf "$MAINTEXT"; echo -en "Audio Tech: "; tput setaf "$INFOTEXT"; echo -en "$displayhertz/$displaydepth"
+    tput cup 22 4; tput setaf "$MAINTEXT"; echo -en "Previous plays: "; tput setaf "$INFOTEXT"; echo -en "$PREVIOUSPLAYS"
+    tput cup 23 4; tput setaf "$MAINTEXT"; echo -en "ReplayGain Applied: "; tput setaf "$INFOTEXT"; echo -en "$DISPLAYRPG"
 
-  readarray -t composition < <(echo "$FULLWORKNAME" | LC_ALL="$UTF8LOCALE" fmt -w 45)
-  counter=0
-  for i in "${!composition[@]}"; do
-    ((counter++))
-    tput cup $((5 + counter)) 4; tput setaf $INFOTEXT; echo -en "\033[1m\e[3m${composition[$i]}\e[0m\033[0m"
-    lastline_reached=$counter
-  done
+    readarray -t composition < <(echo "$FULLWORKNAME" | LC_ALL="$UTF8LOCALE" fmt -w 45)
+    counter=0
+    for i in "${!composition[@]}"; do
+      ((counter++))
+      tput cup $((5 + counter)) 4; tput setaf $INFOTEXT; echo -en "\033[1m\e[3m${composition[$i]}\e[0m\033[0m"
+      lastline_reached=$counter
+    done
 
-  readarray -t performers < <(echo "$displaycomment" | LC_ALL="$UTF8LOCALE" fmt -w 45)
-  counter=0
-  for i in "${!performers[@]}"; do
-    ((counter++))
-    tput cup $((6 + $counter + $lastline_reached)) 4; echo -en "${performers[$i]}"
-  done
+    readarray -t performers < <(echo "$displaycomment" | LC_ALL="$UTF8LOCALE" fmt -w 45)
+    counter=0
+    for i in "${!performers[@]}"; do
+      ((counter++))
+      tput cup $((6 + $counter + $lastline_reached)) 4; echo -en "${performers[$i]}"
+    done
 
-  erase_logo
-  tput cup 5 57; "$SIXEL" "$CONFDIR/art/albumart.jpg" 2>/dev/null
+    erase_logo
+    tput cup 5 57; "$SIXEL" "$CONFDIR/art/albumart.jpg" 2>/dev/null
 
-  TERMTITLE="$displaycomp - $displaywork - $THISDISTINGUISHED_ARTIST"; TERMTITLE=${TERMTITLE:0:99}      # Usually not needed, but put a limit on composer+composition name for display purposes,  in case the terminal doesn't truncate it itself
-  echo -en "\033]0; Now playing: $TERMTITLE \007\c"                                                     # Setting terminal's titlebar
+    TERMTITLE="$displaycomp - $displaywork - $THISDISTINGUISHED_ARTIST"; TERMTITLE=${TERMTITLE:0:99}      # Usually not needed, but put a limit on composer+composition name for display purposes,  in case the terminal doesn't truncate it itself
+    echo -en "\033]0; Now playing: $TERMTITLE \007\c"                                                     # Setting terminal's titlebar
+  fi
   
   # This bit does the actual playing of the virtual playlist, adding one second of silence on to the end, to ensure the playback completes properly.
   PLAYSTART_CLOCKTIME=$(date +%s)
@@ -297,9 +316,22 @@ do
 done
 }
 
-pick_recording
-if [[ $NOPAUSED -eq 0 ]]; then
-  clear; source "$CONFDIR/bin/giomenudraw.sh" playing
-  play_resume
-  rm -f "$CONFDIR/txt/giocoso-tracklist.txt" 2>/dev/null
+if [[ $DIRECT_PLAY -eq 1 ]]; then
+  pick_latest
+  if [[ $NOPAUSED -eq 0 ]]; then
+    clear_play_flags                                     # A fresh run: nothing left over from the last one
+    MINIGPLAYING=1                                       # A dropped connection now lets the resumed play carry on (see minig_hangup)
+    clear; clearscreen
+    play_resume
+    rm -f "$CONFDIR/txt/giocoso-tracklist.txt" 2>/dev/null
+    MINIGPLAYING=0
+    if [[ $LOSTTERMINAL -eq 1 ]]; then exit_program; fi
+  fi
+else
+  pick_recording
+  if [[ $NOPAUSED -eq 0 ]]; then
+    clear; source "$CONFDIR/bin/giomenudraw.sh" playing
+    play_resume
+    rm -f "$CONFDIR/txt/giocoso-tracklist.txt" 2>/dev/null
+  fi
 fi

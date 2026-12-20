@@ -329,10 +329,11 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
     if [[ $FFMPEGCOUNT -eq 0 && ! -f $CONFDIR/txt/searchfilter.txt ]]; then 
       tput cup 5 4; tput setaf $MAINTEXT; echo "P) Play Music"
       tput cup 6 4; tput setaf $MAINTEXT; echo "F) Filter Selection"
-      tput cup 7 4; echo "1) Select a PulseAudio Server"
-      tput cup 8 4; echo "2) Set up PulseAudio Server details"
-      tput cup 9 4; echo "3) Refresh screen"
-      tput cup 10 4; echo "X) Exit"
+      tput cup 7 4; echo "R) Resume a paused play"
+      tput cup 8 4; echo "1) Select a PulseAudio Server"
+      tput cup 9 4; echo "2) Set up PulseAudio Server details"
+      tput cup 10 4; echo "3) Refresh screen"
+      tput cup 11 4; echo "X) Exit"
       tput cup 25 4; tput setaf $MAINTEXT; echo -n "Type a menu item: "; tput setaf $SPINNER
     else 
       if [[ $FFMPEGCOUNT -eq 0 ]]; then                  # Between recordings: the session is running, but nothing is playing yet
@@ -436,7 +437,9 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
         continue
       fi
       case $option in
-         p|P ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 && ! -f $CONFDIR/txt/searchfilter.txt ]]; then source "$CONFDIR/bin/giomplay.sh"; { MENUNEXT=minig; break; }; fi;;
+         p|P ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l)
+               if [[ $FFMPEGCOUNT -eq 0 && ! -f $CONFDIR/txt/searchfilter.txt ]]; then source "$CONFDIR/bin/giomplay.sh"; { MENUNEXT=minig; break; }
+               elif [[ $FFMPEGCOUNT -gt 0 ]]; then source "$CONFDIR/bin/giocontrol.sh" pauserequest; { MENUNEXT=minig; break; }; fi;;   # Playing: ask the playing session to pause
          f|F ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l); if [[ $FFMPEGCOUNT -eq 0 && ! -f $CONFDIR/txt/searchfilter.txt ]]; then source "$CONFDIR/bin/giominifilter.sh"; { MENUNEXT=minig; break; }; fi;;
          1 ) source "$CONFDIR/bin/giominip.sh"; { MENUNEXT=minig; break; };;
          2 ) source "$CONFDIR/bin/giopsink.sh"; { MENUNEXT=minig; break; };;
@@ -444,7 +447,9 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
        a|A ) source "$CONFDIR/bin/giocontrol.sh" autostop; { MENUNEXT=minig; break; };;
        t|T ) source "$CONFDIR/bin/giocontrol.sh" terminate; { MENUNEXT=minig; break; };;
        s|S ) source "$CONFDIR/bin/giocontrol.sh" skip; { MENUNEXT=minig; break; };;
-       r|R ) source "$CONFDIR/bin/giocontrol.sh" repeat; { MENUNEXT=minig; break; };;
+       r|R ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l)
+             if [[ $FFMPEGCOUNT -eq 0 && ! -f $CONFDIR/txt/searchfilter.txt ]]; then source "$CONFDIR/bin/gioglobresume.sh"   # Nothing playing: Resume
+             else source "$CONFDIR/bin/giocontrol.sh" repeat; fi; { MENUNEXT=minig; break; };;                                  # Playing: Repeat
    Q|q|X|x ) clear; tput cvvis; exit 0;;
       esac
     done

@@ -79,8 +79,9 @@ if ! [[ -z $PID ]]; then
 
   if [[ -n $NEWPOS ]]; then
     ABSPOS=$(( ${PLAY_OFFSET:-0} + NEWPOS ))
-    "${PROCONN[@]}" -e "insert into global_pauses (rechashvalue, current_play_location) values ('$RECHASHVALUE', $ABSPOS)
-    on duplicate key update current_play_location = $ABSPOS;
+    pause_time_column
+    "${PROCONN[@]}" -e "insert into global_pauses (rechashvalue, current_play_location, paused_at) values ('$RECHASHVALUE', $ABSPOS, now())
+    on duplicate key update current_play_location = $ABSPOS, paused_at = now();
     " >/dev/null 2>&1
 
     # Now kill the play off
@@ -105,5 +106,6 @@ if [[ $1 == autostop ]]; then handle_autostop; fi
 if [[ $1 == skip ]]; then handle_skip; fi
 if [[ $1 == repeat ]]; then handle_repeat; fi
 if [[ $1 == pause ]]; then handle_pause; fi
+if [[ $1 == pauserequest ]]; then touch "$CONFDIR/txt/pause.txt"; fi      # The remote control asks whichever session is playing to pause
 if [[ $1 == terminate ]]; then handle_terminate; fi
 if [[ $1 == exit ]]; then handle_terminate; fi

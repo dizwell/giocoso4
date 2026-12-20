@@ -6,7 +6,13 @@
 # Every play run starts clean: a Terminate (or Autostop, Skip, Repeat) pressed during the last piece of an earlier run
 # would otherwise still be lying about, and stop the new run before it plays anything
 function clear_play_flags {
-rm -f "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/skip.txt" "$CONFDIR/txt/repeat.txt" >/dev/null 2>&1
+rm -f "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/skip.txt" "$CONFDIR/txt/repeat.txt" "$CONFDIR/txt/pause.txt" >/dev/null 2>&1
+}
+
+function pause_time_column {
+# Databases created before pauses were timed lack the paused_at column: add it if missing (doing nothing if it's
+# already there), so the remote control can resume the most recently paused recording
+"${PROCONN[@]}" -e "alter table global_pauses add column if not exists paused_at datetime default null" >/dev/null 2>&1
 }
 
 function gbasename {
@@ -42,13 +48,13 @@ function footer_line {
 #    footer_line Skip               Skip highlighted
 #    footer_line Autostop Repeat    both highlighted
 #
-# The full player offers seven items, minig (DIRECT_PLAY=1) only four. This is the one
+# The full player offers seven items, minig (DIRECT_PLAY=1) only five. This is the one
 # and only place where the wording, the order and the spacing between items are defined.
 local gap="     "
 local item word sep=""
 local -a items
 if [[ $DIRECT_PLAY -eq 1 ]]; then
-  items=(Autostop Terminate Skip Repeat)
+  items=(Autostop Terminate Pause Skip Repeat); gap="   "      # Narrower gaps: five items in minig's 52 columns
 elif [[ $FOLDERPLAY -eq 1 ]]; then
   items=(Terminate Repeat Exit)                               # A direct (folder) play: one folder, nothing written to the database
 else
