@@ -70,6 +70,12 @@ function parse_config {
 source "$CONFDIR/bin/gioparse.sh"
 }
 
+function db_connection_check {
+# Shown at startup and after the configuration editor: if no database server answered, say so plainly
+[[ -n $CONNECTEDTO ]] && return
+dialog --backtitle "Giocoso Database Connection" --title " Database Connection Failed " --msgbox "\nGiocoso could not connect to its database at $MYSQLIP (port $MYSQLPRT).\n\nCheck that the database server is running, that the server address and port in the persistent configuration file are correct, and that no firewall is blocking the connection.\n\nUntil the connection works, Giocoso cannot play music or produce reports." 14 70
+}
+
 function minig_hangup {
 # minig only: its terminal has gone (a phone's SSH connection dropped, for example). A run of plays under way carries
 # on to the end of its selection, each play recorded as normal, with nothing written to the vanished screen; a
@@ -747,7 +753,7 @@ done
 # Launch the program and decide whether to display full-fat Giocoso or the minig play controller
 if [[ $DIRECT_PLAY -eq 0 ]]; then
   tput civis; printf '\e[8;28;103t' 	# Setting terminal virtual size to 103x28, regardless of what it's actually set to
-  clear; gmenuoptions play
+  clear; db_connection_check; gmenuoptions play
 else
   tput civis; printf '\e[8;28;52t' 	# Setting terminal virtual size to 52x28, regardless of what it's actually set to
   trap minig_hangup SIGHUP     # minig survives a dropped connection until the current play ends (see minig_hangup)

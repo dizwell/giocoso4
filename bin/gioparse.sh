@@ -187,7 +187,7 @@ if [[ -f "$CONFDIR/txt/giocoso.conf" ]]; then
     if [[ -n $SSL_OPTS ]]; then
       PROCONN+=($SSL_OPTS)
     fi
-	CONNECTEDTO=$("${PROCONN[@]}" -N -B -e "SELECT @@hostname"); CONNECTEDTO="${CONNECTEDTO%%.*}"
+	CONNECTEDTO=$("${PROCONN[@]}" -N -B -e "SELECT @@hostname" 2>/dev/null); CONNECTEDTO="${CONNECTEDTO%%.*}"   # Empty if no server answers
 	THISHOST=$(hostname); THISHOST="${THISHOST%%.*}"
   else
     PROCONN=()
@@ -196,7 +196,7 @@ if [[ -f "$CONFDIR/txt/giocoso.conf" ]]; then
     else
       PROCONN+=(/usr/bin/mysql --default-character-set=utf8mb4 --connect-timeout=1 -u giocoso4 -h "$MYSQLIP" -pgiocoso4 -P "$MYSQLPRT" -D giocoso4)
     fi
-	CONNECTEDTO=$("${PROCONN[@]}" -N -B -e "SELECT @@hostname"); CONNECTEDTO="${CONNECTEDTO%%.*}"
+	CONNECTEDTO=$("${PROCONN[@]}" -N -B -e "SELECT @@hostname" 2>/dev/null); CONNECTEDTO="${CONNECTEDTO%%.*}"   # Empty if no server answers
 	THISHOST=$(hostname); THISHOST="${THISHOST%%.*}"
   fi
   

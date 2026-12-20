@@ -247,7 +247,7 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
       option="$seq"
     fi
     case $option in
-      1 ) source "$CONFDIR/bin/gioconfconstruct.sh"; sleep .5; parse_config; { MENUNEXT=admin; break; };;
+      1 ) source "$CONFDIR/bin/gioconfconstruct.sh"; sleep .5; parse_config; db_connection_check; { MENUNEXT=admin; break; };;
       2 ) source "$CONFDIR/bin/gioexcludes.sh"; { MENUNEXT=admin; break; };;
       3 ) source "$CONFDIR/bin/gioexempts.sh"; { MENUNEXT=admin; break; };;
 	  4 ) source "$CONFDIR/bin/giorptexcludes.sh"; { MENUNEXT=admin; break; };;

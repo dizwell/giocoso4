@@ -25,10 +25,12 @@ else
   LOGO_PATH="$CONFDIR/art/giocosoicosmall.png"
 fi
 
-if [[ $CONNECTEDTO == "$THISHOST" ]]; then 
-  DISPLAYHOST="$(tput setaf $INFOTEXT)$THISHOST $(tput setaf $LOGO)as own client"
+if [[ -z $CONNECTEDTO ]]; then                     # No database server answered: say so, rather than claim a connection
+  DISPLAYHOST="$(tput setaf $ALERT)No database found at $MYSQLIP"
+elif [[ $CONNECTEDTO == "$THISHOST" ]]; then 
+  DISPLAYHOST="Connected to $(tput setaf $INFOTEXT)$THISHOST $(tput setaf $LOGO)as own client"
 else
-  DISPLAYHOST="$(tput setaf $INFOTEXT)$CONNECTEDTO $(tput setaf $LOGO)as client"
+  DISPLAYHOST="Connected to $(tput setaf $INFOTEXT)$CONNECTEDTO $(tput setaf $LOGO)as client"
 fi
 
 function sixel_logo {
@@ -90,7 +92,7 @@ tput setaf $DRAWLINES; echo -e "┌───────────────
 └───────────────────────────────────────────────────────────────────────────────────────────────────┘"
 tput cup 1 4; tput setaf $SPINNER; echo -en "♬♪ "; tput setaf $LOGO; echo -en "Giocoso: The Classical Music Player"; tput setaf $SPINNER; echo -en " ♬♪"
 tput cup 2 4; tput setaf $LOGO; echo "Copyright © H. Rogers $COPYRIGHT, v$PROGVERSION"
-tput cup 3 4; tput setaf $LOGO; echo -en "Connected to $DISPLAYHOST"
+tput cup 3 4; tput setaf $LOGO; echo -en "$DISPLAYHOST"
 tput setaf $LOGO
 sixel_logo  
 }
@@ -160,7 +162,7 @@ tput setaf $DRAWLINES; echo -e "┌───────────────
 └───────────────────────────────────────────────────────────────────────────────────────────────────┘"
 tput cup  1 4; tput setaf $SPINNER; echo -en "♬♪ "; tput setaf $LOGO; echo -en "Giocoso: The Classical Music Player"; tput setaf $SPINNER; echo -en " ♬♪"
 tput cup  2 4; tput setaf $LOGO; echo "Copyright © H. Rogers $COPYRIGHT, v$PROGVERSION"
-tput cup 3 4; tput setaf $LOGO; echo -en "Connected to $DISPLAYHOST"
+tput cup 3 4; tput setaf $LOGO; echo -en "$DISPLAYHOST"
 
 tput setaf $LOGO
 sixel_logo
