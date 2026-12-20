@@ -199,7 +199,7 @@ done
 
 download_status=${PIPESTATUS[0]}
 if [[ $download_status -ne 0 ]]; then
-  dialog --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
+  dialog --backtitle "Giocoso Software Install - Failure" --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
   exit 1
 fi
 
@@ -228,7 +228,7 @@ count=0
 
 download_status=${PIPESTATUS[0]}
 if [[ $download_status -ne 0 ]]; then
-  dialog --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
+  dialog --backtitle "Giocoso Software Install - Failure" --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
   exit 1
 fi
 
@@ -257,7 +257,7 @@ count=0
 
 download_status=${PIPESTATUS[0]}
 if [[ $download_status -ne 0 ]]; then
-  dialog --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
+  dialog --backtitle "Giocoso Software Install - Failure" --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
   exit 1
 fi
 
@@ -289,7 +289,7 @@ count=0
 
 download_status=${PIPESTATUS[0]}
 if [[ $download_status -ne 0 ]]; then
-  dialog --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
+  dialog --backtitle "Giocoso Software Install - Failure" --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
   exit 1
 fi
 
@@ -305,7 +305,7 @@ if [[ $OS == "DARWIN" ]]; then
     sleep 1
   done
   if [[ $downloaded -eq 0 ]]; then
-    dialog --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
+    dialog --backtitle "Giocoso Software Install - Failure" --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
     rm -f "$NEWCONF/giocoso4.sh"
     exit 1
   fi
@@ -321,7 +321,7 @@ if [[ $OS == "DARWIN" ]]; then
     sleep 1
   done
   if [[ $downloaded -eq 0 ]]; then
-    dialog --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
+    dialog --backtitle "Giocoso Software Install - Failure" --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
     exit 1
   fi  
   
@@ -336,7 +336,7 @@ else
     sleep 1
   done
   if [[ $downloaded -eq 0 ]]; then
-    dialog --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
+    dialog --backtitle "Giocoso Software Install - Failure" --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
     rm -f "$NEWCONF/giocoso4.sh"
     exit 1
   fi
@@ -352,7 +352,7 @@ else
     sleep 1
   done
   if [[ $downloaded -eq 0 ]]; then
-    dialog --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
+    dialog --backtitle "Giocoso Software Install - Failure" --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
     exit 1
   fi
 fi
@@ -648,7 +648,7 @@ EOF
   
   YPOS=$((YPOS+1)); tput cup $YPOS 1;
   if ! fetch_file "$REMOTESOURCE/bin/giooscheck.sh" "$NEWCONF/bin/giooscheck.sh" || [[ $(head -c2 "$NEWCONF/bin/giooscheck.sh") != '#!' ]]; then
-    dialog --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
+    dialog --backtitle "Giocoso Software Install - Failure" --title " Download Failed " --msgbox "A Giocoso component could not be downloaded after five attempts.\n\nInstallation aborted." 10 70
     exit 1
   fi
   source "$NEWCONF/bin/giooscheck.sh" install $GIODISTRO       # Triggers a check of software dependencies and *fixes* them

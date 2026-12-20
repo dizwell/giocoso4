@@ -134,7 +134,7 @@ until ${SUDODB-sudo} mariadb -e "select 1;" >/dev/null 2>&1; do
   sleep 1
   waited=$((waited + 1))
   if [[ $waited -ge 60 ]]; then
-    dialog --title " Database Not Responding " --msgbox "\\nMariaDB has not started responding after a minute, so Giocoso's database could not be created.\\n\\nRe-run the installer once MariaDB is running." 12 70
+    dialog --backtitle "Giocoso Software Install - Failure" --title " Database Not Responding " --msgbox "\\nMariaDB has not started responding after a minute, so Giocoso's database could not be created.\\n\\nRe-run the installer once MariaDB is running." 12 70
     return 1
   fi
 done
@@ -542,8 +542,8 @@ local LIST pkg count total
 [[ -s $FAILEDPKGS ]] || return 1
 while [[ -s $FAILEDPKGS ]]; do
   LIST=$(sort -u "$FAILEDPKGS" | tr '\n' ' ')
-  if ! dialog --title " Some Software Could Not Be Installed " --yes-label " Try again " --no-label " No, carry on " --yesno "\\n\\nThese packages could not be installed:\\n\\n  $LIST\\n\\nThis is often because another program was installing software at the same time. Would you like me to try installing these packages again?" 16 80; then
-    dialog --title " Some Software Could Not Be Installed " --msgbox "\\n\\nThese packages are still not installed:\\n\\n  $LIST\\n\\nGiocoso may not work fully until you install them yourself with your package manager. Details are in Giocoso's txt/install-log.txt.\\n\\nClick OK to proceed." 16 80
+  if ! dialog --backtitle "Giocoso Software Install - Failure" --title " Some Software Could Not Be Installed " --yes-label " Try again " --no-label " No, carry on " --yesno "\\n\\nThese packages could not be installed:\\n\\n  $LIST\\n\\nThis is often because another program was installing software at the same time. Would you like me to try installing these packages again?" 16 80; then
+    dialog --backtitle "Giocoso Software Install - Failure" --title " Some Software Could Not Be Installed " --msgbox "\\n\\nThese packages are still not installed:\\n\\n  $LIST\\n\\nGiocoso may not work fully until you install them yourself with your package manager. Details are in Giocoso's txt/install-log.txt.\\n\\nClick OK to proceed." 16 80
     return 0
   fi
   sort -u "$FAILEDPKGS" > "$FAILEDPKGS.retry"; rm -f "$FAILEDPKGS"
@@ -551,7 +551,7 @@ while [[ -s $FAILEDPKGS ]]; do
   while read -r pkg; do
     count=$((count+1)); echo $((count * 100 / total))
     install_one_pkg "$pkg" || pkg_installed "$pkg" || echo "$pkg" >> "$FAILEDPKGS"
-  done < "$FAILEDPKGS.retry" | dialog --title " Trying Those Packages Again " --gauge "\\n\\nEach may wait up to five minutes if another program is installing software..." 12 70
+  done < "$FAILEDPKGS.retry" | dialog --backtitle "Giocoso Software Install" --title " Trying Those Packages Again " --gauge "\\n\\nEach may wait up to five minutes if another program is installing software..." 12 70
   # If MariaDB has now gone in, run the database set-up it missed first time round
   if [[ -n $MARIA_PKG ]] && grep -qx "$MARIA_PKG" "$FAILEDPKGS.retry" && ! grep -qx "$MARIA_PKG" "$FAILEDPKGS"; then
     initialise_db; create_db
@@ -1045,7 +1045,7 @@ case $OSFAMILY in
       brew install --quiet "$MARIA_PKG"  >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$MARIA_PKG" || echo "$MARIA_PKG" >> "$FAILEDPKGS"
     elif [[ $pkgmanager == "macports" ]]; then
       # MacPorts has no ready-built MariaDB, so it compiles it: explain the long wait, which would otherwise look like a hang
-      dialog --title " Installing the MariaDB Database " --infobox "\\n\\nNow installing the MariaDB database. MacPorts has to build this from source, which can take 30 minutes or more on some Macs.\\n\\nPlease be patient and press no keys until prompted." 12 70
+      dialog --backtitle "Giocoso Software Install" --title " Installing the MariaDB Database " --infobox "\\n\\nNow installing the MariaDB database. MacPorts has to build this from source, which can take 30 minutes or more on some Macs.\\n\\nPlease be patient and press no keys until prompted." 12 70
       sudo port -N install "$MARIA_PKG"  >> "$CONFDIR/txt/install-log.txt" 2>&1 || pkg_installed "$MARIA_PKG" || echo "$MARIA_PKG" >> "$FAILEDPKGS"
 	  sudo port select mysql mariadb-11.4  >> "$CONFDIR/txt/install-log.txt" 2>&1 
     fi
