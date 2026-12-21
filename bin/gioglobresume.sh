@@ -60,11 +60,14 @@ if [[ ! -z $RESUMPTION ]]; then
   # RESUMPTION will be a pipe-delimited pair: eg, "/B/Benjamin Britten/Peter Grimes|932": the folder name first; and then 
   # the current pause point, in seconds. Assign each component to separate variables now:	
   GPLAYDIR=$(echo "$RESUMPTION" | awk -F "|" '{print $1}'); GPLAYDIR="$FILEPREFIX$GPLAYDIR"
-  GRESUMEFROM=$(echo "$RESUMPTION" | awk -F "|" '{print $2}'); GRESUMEFROM=${GRESUMEFROM%%.*}; GRESUMEFROM=$((GRESUMEFROM - 5))
+  GRESUMEFROM=$(echo "$RESUMPTION" | awk -F "|" '{print $2}'); GRESUMEFROM=${GRESUMEFROM%%.*}; GRESUMEFROM=$((GRESUMEFROM - ${RGREWIND:-5}))     # A G restart (RGREWIND=0) carries on from exactly where it was
   if [[ $GRESUMEFROM -lt 0 ]]; then GRESUMEFROM=0; fi
   PLAY_OFFSET=$GRESUMEFROM                    # Where in the recording this play starts: needed by handle_pause to store a true position
   glob_compute_duration
   compute_replaygain "$GPLAYDIR"                # The one shared function, reading the resumed recording's own folder
+  if [[ ${RGREWIND:-5} -eq 0 ]]; then           # A G restart: no 2-second silent lead-in either, so the music comes straight back
+    AF_FILTER="${AF_FILTER#adelay=2000:all=1}"; AF_FILTER="${AF_FILTER#,}"; [[ -z $AF_FILTER ]] && AF_FILTER="anull"
+  fi
   glob_play_music
   clearscreen
 else
@@ -322,7 +325,7 @@ if [[ $1 == rgflip ]]; then
   RGWANT=$(sed -n 1p "$CONFDIR/txt/rgflip.txt"); CHOSENRECORD=$(sed -n 2p "$CONFDIR/txt/rgflip.txt")
   rm -f "$CONFDIR/txt/rgflip.txt" 2>/dev/null
   if [[ -n $CHOSENRECORD ]]; then
-    SAVEDUSERPG="$USERPG"; USERPG="$RGWANT"
+    SAVEDUSERPG="$USERPG"; USERPG="$RGWANT"; RGREWIND=0
     clear_play_flags
     if [[ $DIRECT_PLAY -eq 1 ]]; then
       MINIGPLAYING=1; clear; clearscreen
@@ -331,7 +334,7 @@ if [[ $1 == rgflip ]]; then
     fi
     play_resume
     rm -f "$CONFDIR/txt/giocoso-tracklist.txt" 2>/dev/null
-    USERPG="$SAVEDUSERPG"
+    USERPG="$SAVEDUSERPG"; unset RGREWIND
     if [[ $DIRECT_PLAY -eq 1 ]]; then MINIGPLAYING=0; if [[ $LOSTTERMINAL -eq 1 ]]; then exit_program; fi; fi
   fi
 elif [[ $DIRECT_PLAY -eq 1 ]]; then
