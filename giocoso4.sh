@@ -123,6 +123,9 @@ local _gmenu="$1"
 while true; do
   MENUNEXT=""
   tput civis
+  if [[ -f $CONFDIR/txt/rgflip.txt && ( $_gmenu == play || $_gmenu == minig ) ]]; then
+    source "$CONFDIR/bin/gioglobresume.sh" rgflip    # G was pressed: resume the recording at once, ReplayGain flipped
+  fi
   source "$CONFDIR/bin/giomenudraw.sh" "$_gmenu"
   source "$CONFDIR/bin/giomenuoptions.sh" "$_gmenu"
   [[ -z $MENUNEXT ]] && break

@@ -90,6 +90,18 @@ if ! [[ -z $PID ]]; then
 fi
 }
 
+function handle_rgflip {
+# G (hidden key): flip ReplayGain for the recording now playing. It is paused exactly as P would pause it (cycle ends),
+# and only if that pause worked is a flag left saying which recording to resume and whether ReplayGain should then be
+# used: the opposite of whatever is in force now. The menu loop (gmenuoptions) sees the flag and resumes at once.
+rm -f "$CONFDIR/txt/rgflip.txt" 2>/dev/null
+handle_pause
+if [[ -f $CONFDIR/txt/terminate.txt && -n $RECHASHVALUE ]]; then
+  if [[ ${USERPG^^} == "YES" ]]; then echo "no"; else echo "yes"; fi > "$CONFDIR/txt/rgflip.txt"
+  echo "$RECHASHVALUE" >> "$CONFDIR/txt/rgflip.txt"
+fi
+}
+
 function handle_terminate {
 # Terminate needs to clear the decks: any prior autostop, pause, repeat or skip requests should be cleared out
 footer_line Terminate; tput cup 25 4; echo -e "$FOOTER"; tput cup 3 77
@@ -106,6 +118,8 @@ if [[ $1 == autostop ]]; then handle_autostop; fi
 if [[ $1 == skip ]]; then handle_skip; fi
 if [[ $1 == repeat ]]; then handle_repeat; fi
 if [[ $1 == pause ]]; then handle_pause; fi
-if [[ $1 == pauserequest ]]; then touch "$CONFDIR/txt/pause.txt"; fi      # The remote control asks whichever session is playing to pause
+if [[ $1 == pauserequest ]]; then touch "$CONFDIR/txt/pause.txt"; fi
+if [[ $1 == rgflip ]]; then handle_rgflip; fi
+if [[ $1 == rgfliprequest ]]; then touch "$CONFDIR/txt/rgflip-request.txt"; fi   # The remote control asks the playing session to flip ReplayGain      # The remote control asks whichever session is playing to pause
 if [[ $1 == terminate ]]; then handle_terminate; fi
 if [[ $1 == exit ]]; then handle_terminate; fi
