@@ -53,7 +53,7 @@ fi
 }
 
 function play_resume {
-LINESELECTIONS=1; SELECTIONS=1; TOTALDUR=0; duration=0
+LINESELECTIONS=1; TOTALDUR=0; duration=0                     # Not SELECTIONS: that is the configured plays-per-cycle, needed intact by the next play
 echo "Global Resume" > "$CONFDIR/txt/searchfilter.txt"
 RESUMPTION=$("${PROCONN[@]}" -N -B -e "select concat(filesuffix,'|',current_play_location) from global_recordings r, global_pauses p where r.rechashvalue = p.rechashvalue and r.rechashvalue='$CHOSENRECORD'")
 if [[ ! -z $RESUMPTION ]]; then
