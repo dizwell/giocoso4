@@ -27,7 +27,7 @@
 # 1.00  Initial Release                                                15.07.21 + 14 point releases
 # 2.00  Second Release                                                 22.07.22 + 4 point releases
 # 3.00  Third Release                                                  22.11.23 + 23 point releases
-# 4.00  Fourth Release - initial release                               30.12.26
+# 4.00  Fourth Release - initial release                               25.12.26
 # 
 # ==============================================================================================================
 DIRECT_PLAY=0 FOLDERPLAY=0 COUNTFLAC=0 PLAYS=1 SEARCHCOUNT=0 CONFDIR="$HOME/.local/share/giocoso4"
