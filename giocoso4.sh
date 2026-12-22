@@ -105,6 +105,9 @@ if [[ $CONTROL_ONLY -eq 0 ]]; then                        # File deletions etc o
   $MAGICK -size "$ARTSIZE" canvas:transparent PNG32:"$CONFDIR/art/albumart.jpg" 2>/dev/null
 fi
 
+# Leaving the full player ends the "session": any ReplayGain state set with the G key goes with it (minig leaves it alone)
+if [[ $FULLPLAYER -eq 1 ]]; then rm -f "$CONFDIR/txt/rgsession.txt" 2>/dev/null; fi
+
 # The next lines happen, regardless of what CONTROL_ONLY is set to...
 pkill -P $$              # Kill off any child processes of the current session: that will include minig, ffmpeg and standalone album art windows.
 tput sgr0; tput cvvis; reset; clear
@@ -202,10 +205,12 @@ function compute_replaygain {
 
 # $1, if given, is the folder to read (Resume passes the resumed recording's folder); otherwise the folder being played
 f=$(find "${1:-$PLAYDIR}" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
+RGUSE="$USERPG"                                                    # The persistent configuration file's setting...
+if [[ -s $CONFDIR/txt/rgsession.txt ]]; then RGUSE=$(head -n 1 "$CONFDIR/txt/rgsession.txt"); fi   # ...unless G has set one for this session
 RPG_ALBUMGAIN=$($METAFLAC $UTFCHARS --show-tag=REPLAYGAIN_ALBUM_GAIN "$f" 2>/dev/null | $SEDPROG s/.*=//g)
 RPG_ALBUMPEAK=$($METAFLAC $UTFCHARS --show-tag=REPLAYGAIN_ALBUM_PEAK "$f" 2>/dev/null | $SEDPROG s/.*=//g)
 
-if [[ -n $RPG_ALBUMGAIN && ${USERPG^^} == "YES" ]]; then
+if [[ -n $RPG_ALBUMGAIN && ${RGUSE^^} == "YES" ]]; then
   NUMERIC_GAIN="${RPG_ALBUMGAIN%dB}"
 
   # Cap the requested gain at +7.5dB.
@@ -240,7 +245,7 @@ if [[ -n $RPG_ALBUMGAIN && ${USERPG^^} == "YES" ]]; then
   RPGAIN="$DISPLAYRPG"
 else
   AF_FILTER="adelay=2000:all=1"
-  if [[ ${USERPG^^} != "YES" ]]; then
+  if [[ ${RGUSE^^} != "YES" ]]; then
     DISPLAYRPG="Off"                  # ReplayGain switched off (by the persistent configuration file or the G key)
   else
     DISPLAYRPG="No tags"              # Switched on, but this recording has no ReplayGain tags to apply
@@ -759,6 +764,7 @@ done
     
 # Launch the program and decide whether to display full-fat Giocoso or the minig play controller
 if [[ $DIRECT_PLAY -eq 0 ]]; then
+  FULLPLAYER=1; rm -f "$CONFDIR/txt/rgsession.txt" 2>/dev/null     # A fresh full player starts with the configured ReplayGain setting (G52/G55)
   tput civis; printf '\e[8;28;103t' 	# Setting terminal virtual size to 103x28, regardless of what it's actually set to
   clear; db_connection_check; gmenuoptions play
 else

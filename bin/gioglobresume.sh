@@ -320,12 +320,12 @@ done
 }
 
 if [[ $1 == rgflip ]]; then
-  # G was pressed: resume that very recording, with ReplayGain flipped for this one recording only. The flag is read
-  # and removed before playing, so a further G during this play leaves a fresh one (flipping back) for the menu loop
-  RGWANT=$(sed -n 1p "$CONFDIR/txt/rgflip.txt"); CHOSENRECORD=$(sed -n 2p "$CONFDIR/txt/rgflip.txt")
+  # G was pressed: resume that very recording at once; its new ReplayGain state is in rgsession.txt (G55). The flag is
+  # read and removed before playing, so a further G during this play leaves a fresh one for the menu loop
+  CHOSENRECORD=$(sed -n 2p "$CONFDIR/txt/rgflip.txt")
   rm -f "$CONFDIR/txt/rgflip.txt" 2>/dev/null
   if [[ -n $CHOSENRECORD ]]; then
-    SAVEDUSERPG="$USERPG"; USERPG="$RGWANT"; RGREWIND=0
+    RGREWIND=0
     clear_play_flags
     if [[ $DIRECT_PLAY -eq 1 ]]; then
       MINIGPLAYING=1; clear; clearscreen
@@ -334,7 +334,7 @@ if [[ $1 == rgflip ]]; then
     fi
     play_resume
     rm -f "$CONFDIR/txt/giocoso-tracklist.txt" 2>/dev/null
-    USERPG="$SAVEDUSERPG"; unset RGREWIND
+    unset RGREWIND
     if [[ $DIRECT_PLAY -eq 1 ]]; then MINIGPLAYING=0; if [[ $LOSTTERMINAL -eq 1 ]]; then exit_program; fi; fi
   fi
 elif [[ $DIRECT_PLAY -eq 1 ]]; then

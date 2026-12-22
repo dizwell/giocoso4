@@ -91,13 +91,17 @@ fi
 }
 
 function handle_rgflip {
-# G (hidden key): flip ReplayGain for the recording now playing. It is paused exactly as P would pause it (cycle ends),
-# and only if that pause worked is a flag left saying which recording to resume and whether ReplayGain should then be
-# used: the opposite of whatever is in force now. The menu loop (gmenuoptions) sees the flag and resumes at once.
+# G (hidden key): flip ReplayGain for the rest of this Giocoso session (G55). The recording is paused exactly as P would
+# pause it (cycle ends); only if that pause worked is the new state saved in rgsession.txt (read by compute_replaygain
+# for every play until the full player is restarted or exited, or G is pressed again) and rgflip.txt left naming the
+# recording, which the menu loop (gmenuoptions) then resumes at once.
 rm -f "$CONFDIR/txt/rgflip.txt" 2>/dev/null
+RGNOW="$USERPG"
+if [[ -s $CONFDIR/txt/rgsession.txt ]]; then RGNOW=$(head -n 1 "$CONFDIR/txt/rgsession.txt"); fi
 handle_pause
 if [[ -f $CONFDIR/txt/terminate.txt && -n $RECHASHVALUE ]]; then
-  if [[ ${USERPG^^} == "YES" ]]; then echo "no"; else echo "yes"; fi > "$CONFDIR/txt/rgflip.txt"
+  if [[ ${RGNOW^^} == "YES" ]]; then echo "no"; else echo "yes"; fi > "$CONFDIR/txt/rgsession.txt"
+  cp "$CONFDIR/txt/rgsession.txt" "$CONFDIR/txt/rgflip.txt"
   echo "$RECHASHVALUE" >> "$CONFDIR/txt/rgflip.txt"
 fi
 }
