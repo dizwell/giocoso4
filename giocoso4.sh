@@ -240,7 +240,11 @@ if [[ -n $RPG_ALBUMGAIN && ${USERPG^^} == "YES" ]]; then
   RPGAIN="$DISPLAYRPG"
 else
   AF_FILTER="adelay=2000:all=1"
-  DISPLAYRPG="None"
+  if [[ ${USERPG^^} != "YES" ]]; then
+    DISPLAYRPG="Off"                  # ReplayGain switched off (by the persistent configuration file or the G key)
+  else
+    DISPLAYRPG="No tags"              # Switched on, but this recording has no ReplayGain tags to apply
+  fi
   RPGAIN="$DISPLAYRPG"
 fi
 }
