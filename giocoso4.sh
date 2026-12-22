@@ -187,7 +187,7 @@ function compute_replaygain {
 # from the first FLAC in a folder.
 #
 # The REPLAYGAIN_ALBUM_GAIN tag specifies the gain adjustment for the album.
-# If that adjustment exceeds +7.5dB, we cap it at +7.5dB, storing the result
+# If that adjustment exceeds +12dB, we cap it at +12dB, storing the result
 # in CAPPED_GAIN.
 #
 # However, applying the album gain can cause clipping if the album's **peak**
@@ -198,7 +198,7 @@ function compute_replaygain {
 # If the peak tag is missing or invalid, we apply 0dB as a safe fallback.
 #
 # In short, this code:
-# * Caps the gain at +7.5 dB.
+# * Caps the gain at +12 dB.
 # * Reduces it further if the peak requires it to avoid exceeding 0 dBFS.
 # * Applies 0 dB and displays ~ if the peak tag is missing or invalid.
 # * Displays the applied gain to two decimal places.
@@ -213,8 +213,8 @@ RPG_ALBUMPEAK=$($METAFLAC $UTFCHARS --show-tag=REPLAYGAIN_ALBUM_PEAK "$f" 2>/dev
 if [[ -n $RPG_ALBUMGAIN && ${RGUSE^^} == "YES" ]]; then
   NUMERIC_GAIN="${RPG_ALBUMGAIN%dB}"
 
-  # Cap the requested gain at +7.5dB.
-  CAPPED_GAIN=$(awk -v gain="$NUMERIC_GAIN" 'BEGIN { if (gain > 7.5) print 7.5; else print gain }')
+  # Cap the requested gain at +12dB.
+  CAPPED_GAIN=$(awk -v gain="$NUMERIC_GAIN" 'BEGIN { if (gain > 12) print 12; else print gain }')
 
   # Check whether the peak tag is present, numeric, and greater than zero.
   if [[ $RPG_ALBUMPEAK =~ ^[0-9]*\.?[0-9]+$ ]] &&
