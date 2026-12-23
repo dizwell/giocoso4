@@ -170,7 +170,7 @@ sixel_logo
 
 function main {
 DISPLAYDBS="${SOURCEDB^}"; DISPLAYDBS=${DISPLAYDBS:0:29}
-LOGO_POSITION=$((70 + $LOGOPOS ))      # Centred in the right-hand panel at the default size (as Semplice and Niente)
+LOGO_POSITION=$((69 + $LOGOPOS ))      # Centred beneath the word logo at the default size
 if [[ $1 == short ]]; then
   short
 elif  [[ $1 == playing ]]; then
