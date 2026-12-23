@@ -269,7 +269,7 @@ while IFS= read -r FOLDER; do
 done <<< "$DIRBASE"
 
 # Offer to save the results in a Stored Query, provided there is more than 1 piece to play
-if [[ $( echo "$VALIDDIRS" | wc -l) -gt 2 && $USE_STORED -eq 0 ]]; then
+if [[ $( echo "$VALIDDIRS" | wc -l) -gt 2 && $USE_STORED -eq 0 && ${FILTERSAME:-0} -eq 0 ]]; then     # Not asked again for an unchanged filter (G57)
   QUERYNAME=" Query name here (Ctrl+U to clear) "
   dialog --yesno "Do you want to save this query as a Stored Query for future use?" 10 30
   dialog_status=$?
@@ -324,31 +324,42 @@ else
   touch "$FILENAME"	
 fi
 
-dialog --backtitle "Giocoso Music Selection by Filter" --title " Please enter your selection criteria below " --form "" 20 90 14 \
-"Composer Name    " 1 1  "" 1 30 35 0 \
-"±          " 1 72 ""  1 74 2 0 \
-"Composition Name " 2 1  ""     2 30 35 0 \
-"±          " 2 72 ""      2 74 2 0 \
-"Genre            " 3 1  ""    3 30 35 0 \
-"±          " 3 72 ""     3 74 2 0 \
-"Performer        " 4 1  ""     4 30 35 0 \
-"±           " 4 72 ""      4 74 2 0 \
-"Distinguishing Artist        " 5 1  ""     5 30 35 0 \
-"±           " 5 72 ""      5 74 2 0 \
-"Recording Year        " 6 1  ""     6 30 5 0 \
-"Minimum Duration (minutes)" 8 1 "" 8 30 10 0 \
-"Maximum Duration (minutes)" 9 1 "" 9 30 10 0 \
-"Under-played Composers (Y/N)" 10 1 "" 10 30 2 1 \
-"Unplayed Recordings (Y/N)" 11 1 "" 11 30 2 1 \
-"Composers not played in past number of days" 13 1 "" 13 57 8 5 \
-"Recordings not played in past number of days" 14 1 "" 14 57 8 5 \
-2>"$CONFDIR/tmp/musicfilter.txt"
-DIALOGSTATUS=$?
+# G57: the form opens holding the last filter used in this session (LASTFILTER, a shell variable, so it is forgotten
+# when Giocoso is quit): 2 then Enter repeats it. The Clear button empties every field
+while true; do
+  dialog --extra-button --extra-label "Clear" --backtitle "Giocoso Music Selection by Filter" --title " Please enter your selection criteria below " --form "" 20 90 14 \
+  "Composer Name    " 1 1  "${LASTFILTER[0]}" 1 30 35 0 \
+  "±          " 1 72 "${LASTFILTER[1]}"  1 74 2 0 \
+  "Composition Name " 2 1  "${LASTFILTER[2]}"     2 30 35 0 \
+  "±          " 2 72 "${LASTFILTER[3]}"      2 74 2 0 \
+  "Genre            " 3 1  "${LASTFILTER[4]}"    3 30 35 0 \
+  "±          " 3 72 "${LASTFILTER[5]}"     3 74 2 0 \
+  "Performer        " 4 1  "${LASTFILTER[6]}"     4 30 35 0 \
+  "±           " 4 72 "${LASTFILTER[7]}"      4 74 2 0 \
+  "Distinguishing Artist        " 5 1  "${LASTFILTER[8]}"     5 30 35 0 \
+  "±           " 5 72 "${LASTFILTER[9]}"      5 74 2 0 \
+  "Recording Year        " 6 1  "${LASTFILTER[10]}"     6 30 5 0 \
+  "Minimum Duration (minutes)" 8 1 "${LASTFILTER[11]}" 8 30 10 0 \
+  "Maximum Duration (minutes)" 9 1 "${LASTFILTER[12]}" 9 30 10 0 \
+  "Under-played Composers (Y/N)" 10 1 "${LASTFILTER[13]}" 10 30 2 1 \
+  "Unplayed Recordings (Y/N)" 11 1 "${LASTFILTER[14]}" 11 30 2 1 \
+  "Composers not played in past number of days" 13 1 "${LASTFILTER[15]}" 13 57 8 5 \
+  "Recordings not played in past number of days" 14 1 "${LASTFILTER[16]}" 14 57 8 5 \
+  2>"$CONFDIR/tmp/musicfilter.txt"
+  DIALOGSTATUS=$?
+  if [[ $DIALOGSTATUS -eq 3 ]]; then unset LASTFILTER; continue; fi    # Clear: empty every field and show the form again
+  break
+done
 
 FILTERCANCELLED=0
 if [[ $DIALOGSTATUS -eq 1 || $DIALOGSTATUS -eq 255 ]]; then
   FILTERCANCELLED=1	# Status 1 means they took the 'Cancel' option; 255 is they pressed 'ESC'. Tell the caller to return to the main menu without playing anything
 else
+  # Remember this filter for next time; if it's the same as last time, its Stored Query question has already been asked
+  readarray -t NEWFILTER < "$CONFDIR/tmp/musicfilter.txt" 2>/dev/null
+  FILTERSAME=0
+  if [[ ${#LASTFILTER[@]} -gt 0 && "$(printf '%s\n' "${NEWFILTER[@]}")" == "$(printf '%s\n' "${LASTFILTER[@]}")" ]]; then FILTERSAME=1; fi
+  LASTFILTER=("${NEWFILTER[@]}")
   parse_filter	
 fi
 

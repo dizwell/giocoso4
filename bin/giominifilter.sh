@@ -14,16 +14,24 @@ if ! [[ -f $FILENAME ]]; then
   touch "$FILENAME"
 fi
 
-dialog --backtitle "Music Selection by Filter" --title " Selection criteria: " --form " " 11 45 0 \
-"Composer" 1 1  "" 1 16 20 0 \
-"Composition" 2 1  "" 2 16 20 0 \
-"Genre" 3 1 "" 3 16 20 0 \
-"Unplayed (Y/N)" 4 1 "" 4 16 2 1 \
-2>"$CONFDIR/tmp/musicfilter.txt"
+# G57: the form opens holding the last filter used since minig was started (MINILASTFILTER, a shell variable, so it
+# is forgotten when minig is left): F then Enter repeats it. The Clear button empties every field
+while true; do
+  dialog --extra-button --extra-label "Clear" --backtitle "Music Selection by Filter" --title " Selection criteria: " --form " " 11 45 0 \
+  "Composer" 1 1  "${MINILASTFILTER[0]}" 1 16 20 0 \
+  "Composition" 2 1  "${MINILASTFILTER[1]}" 2 16 20 0 \
+  "Genre" 3 1 "${MINILASTFILTER[2]}" 3 16 20 0 \
+  "Unplayed (Y/N)" 4 1 "${MINILASTFILTER[3]}" 4 16 2 1 \
+  2>"$CONFDIR/tmp/musicfilter.txt"
+  DIALOGSTATUS=$?
+  if [[ $DIALOGSTATUS -eq 3 ]]; then unset MINILASTFILTER; continue; fi    # Clear: empty every field and show the form again
+  break
+done
 
-if [[ $? -eq 0 ]]; then
+if [[ $DIALOGSTATUS -eq 0 ]]; then
   CANCELLED=0
   readarray -t musicfilter < "$CONFDIR/tmp/musicfilter.txt" 2>/dev/null
+  MINILASTFILTER=("${musicfilter[@]}")
 else
   CANCELLED=1
 fi
