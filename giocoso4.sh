@@ -6,7 +6,7 @@
 # https://bbritten.com/software/giocoso4
 #
 # Copyright © H. Rogers 2019-2026
-# Version 4.00 - 25th December 2026 ?
+# Version 4.00 - 25th December 2026
 #
 # This program is free software: you can redistribute it and/or modify it under the
 # terms of the GNU General Public License as published by the Free Software Foundation,
