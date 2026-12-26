@@ -110,6 +110,11 @@ if [[ $FULLPLAYER -eq 1 ]]; then rm -f "$CONFDIR/txt/rgsession.txt" 2>/dev/null;
 
 # The next lines happen, regardless of what CONTROL_ONLY is set to...
 pkill -P $$              # Kill off any child processes of the current session: that will include minig, ffmpeg and standalone album art windows.
+# Put the terminal's settings back (G58): the countdown switches off echo and line input while it watches for keys, and
+# quitting from within it would otherwise leave the terminal like that, so a later sudo can't read a password. stty
+# needs no terminal description, so this works even where 'reset' can't
+if [[ -n $ORIG_STTY ]]; then stty "$ORIG_STTY" 2>/dev/null; fi
+stty sane 2>/dev/null
 tput sgr0; tput cvvis; reset; clear
 exit 0
 }
