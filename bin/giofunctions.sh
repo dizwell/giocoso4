@@ -48,7 +48,7 @@ function footer_line {
 #    footer_line Skip               Skip highlighted
 #    footer_line Autostop Repeat    both highlighted
 #
-# The full player offers seven items, minig (DIRECT_PLAY=1) only five. This is the one
+# The full player offers eight items, minig (DIRECT_PLAY=1) only five. This is the one
 # and only place where the wording, the order and the spacing between items are defined.
 local gap="     "
 local item word sep=""
@@ -58,7 +58,7 @@ if [[ $DIRECT_PLAY -eq 1 ]]; then
 elif [[ $FOLDERPLAY -eq 1 ]]; then
   items=(Terminate Repeat Exit)                               # A direct (folder) play: one folder, nothing written to the database
 else
-  items=(Autostop Terminate Pause Skip Repeat Notes Exit)
+  items=(Autostop Terminate Pause Skip Repeat Notes "Toggle Replaygain" Exit)
 fi
 
 FOOTER=""
@@ -67,6 +67,8 @@ for item in "${items[@]}"; do
     word="\033[7m${item}\033[0m"                              # Active: reverse video
   elif [[ $item == "Exit" ]]; then
     word="E\033[93mx\033[0mit"                                # Exit's hotkey is the 'x'
+  elif [[ $item == "Toggle Replaygain" ]]; then
+    word="Toggle Replay\033[93mg\033[0main"                   # Toggle Replaygain's hotkey is the 'g' of 'gain'
   else
     word="\033[93m${item:0:1}\033[0m${item:1}"                # Everything else: first letter is the hotkey
   fi

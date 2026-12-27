@@ -133,11 +133,11 @@ heading "4. footer_line (giofunctions.sh)"
 if load_fn footer_line giofunctions.sh; then
   DIRECT_PLAY=0; footer_line
   check "full player, nothing active" \
-        "Autostop     Terminate     Pause     Skip     Repeat     Notes     Exit" "$(plain "$FOOTER")"
+        "Autostop     Terminate     Pause     Skip     Repeat     Notes     Toggle Replaygain     Exit" "$(plain "$FOOTER")"
   [[ $FOOTER != *"$RV"* ]] && pass "full player: nothing in reverse video" || fail "full player: nothing should be in reverse video"
   footer_line Skip
   check "Skip active: visible text unchanged" \
-        "Autostop     Terminate     Pause     Skip     Repeat     Notes     Exit" "$(plain "$FOOTER")"
+        "Autostop     Terminate     Pause     Skip     Repeat     Notes     Toggle Replaygain     Exit" "$(plain "$FOOTER")"
   [[ $FOOTER == *"${RV}Skip${OFF}"* ]] && pass "Skip is in reverse video" || fail "Skip should be in reverse video"
   hl=${FOOTER//"$RV"/@}; hl=${hl//[^@]/}
   check "exactly one word highlighted" "1" "${#hl}"

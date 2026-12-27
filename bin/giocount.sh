@@ -167,7 +167,7 @@ while [[ -f $CONFDIR/txt/nowplaying.txt ]]; do
       3|s|S ) if [[ $FOLDERPLAY -ne 1 ]]; then footer_line Skip; tput cup 25 4; echo -e "$FOOTER"; source "$CONFDIR/bin/giocontrol.sh" skip; fi;;
       4|r|R ) tput cup 25 4; source "$CONFDIR/bin/giocontrol.sh" repeat;;
   5|p|P|" " ) if [[ $FOLDERPLAY -ne 1 ]]; then tput cup 25 4; source "$CONFDIR/bin/giocontrol.sh" pause; fi;;
-        g|G ) if [[ $FOLDERPLAY -ne 1 ]]; then tput cup 25 4; source "$CONFDIR/bin/giocontrol.sh" rgflip; fi;;     # Hidden: flip ReplayGain (pause, then auto-resume)
+        g|G ) if [[ $FOLDERPLAY -ne 1 ]]; then tput cup 25 4; source "$CONFDIR/bin/giocontrol.sh" rgflip; fi;;     # Toggle Replaygain (pause, then auto-resume)
         n|N ) if [[ $DIRECT_PLAY -eq 0 && $FOLDERPLAY -ne 1 ]]; then source "$CONFDIR/bin/gioretnote.sh" edit_existing; fi;;
         F|f ) "$OPENER" "$PLAYDIR" 2>/dev/null ;;
         K|k ) if [[ -f $PLAYDIR/booklet.pdf ]]; then "$OPENER" "$PLAYDIR/booklet.pdf" 2>/dev/null; fi ;;

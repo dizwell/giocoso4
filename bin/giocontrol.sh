@@ -91,7 +91,7 @@ fi
 }
 
 function handle_rgflip {
-# G (hidden key): flip ReplayGain for the rest of this Giocoso session (G55). The recording is paused exactly as P would
+# G (Toggle Replaygain): flip ReplayGain for the rest of this Giocoso session (G55). The recording is paused exactly as P would
 # pause it (cycle ends); only if that pause worked is the new state saved in rgsession.txt (read by compute_replaygain
 # for every play until the full player is restarted or exited, or G is pressed again) and rgflip.txt left naming the
 # recording, which the menu loop (gmenuoptions) then resumes at once.
