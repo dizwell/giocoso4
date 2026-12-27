@@ -213,9 +213,11 @@ function check_filenames {
 # 6. Known gotchas: patterns that have bitten before, kept here so they never come back
 # ----------------------------------------------------------------------------------------------------
 function gotcha {
-  # $1 = FAIL or WARN, $2 = description, $3 = extended regex, $4 = optional regex of lines to ignore
-  local level="$1" desc="$2" rx="$3" excl="${4:-^\$never-matches\$}" hits=() f l
+  # $1 = FAIL or WARN, $2 = description, $3 = extended regex, $4 = optional regex of lines to ignore,
+  # $5 = optional regex of script names to ignore
+  local level="$1" desc="$2" rx="$3" excl="${4:-^\$never-matches\$}" skipfiles="$5" hits=() f l
   for f in "${ALL[@]}"; do
+    [[ -n $skipfiles && ${f##*/} =~ $skipfiles ]] && continue
     while IFS= read -r l; do
       [[ -z $l ]] && continue
       hits+=("${f#$ROOT/}:$l")
@@ -239,7 +241,8 @@ function check_gotchas {
   gotcha FAIL "no doubled closing quote after an expansion (\"\${X}\"\" -N ...): throws every later quote out of step" '\}""[[:space:]]'
   gotcha WARN "no single-bracket string test on an unquoted variable: '[ \$var == x ]' errors if empty" '(^|[^[])\[ \$[A-Za-z_]+ (==|=|!=) '
   gotcha WARN "no single-bracket '[ -z \$var ]' (use [[ ]], which copes with spaces and empties)" '(^|[^[])\[ -[zn] \$[A-Za-z_]+ \]'
-  gotcha WARN "no plain 'sed' where \$SEDPROG should be used (BSD sed behaves differently)" '(\||\$\(|^[[:space:]]*)sed[[:space:]]' 'SEDPROG|giotput\.sh|giooscheck\.sh|applications/giocoso\.desktop|(command -v|which) sed'
+  # Two scripts must use plain sed: giooscheck.sh is what sets $SEDPROG in the first place, and the installer has no $SEDPROG
+  gotcha WARN "no plain 'sed' where \$SEDPROG should be used (BSD sed behaves differently)" '(\||\$\(|^)[[:space:]]*sed[[:space:]]' 'SEDPROG|applications/giocoso\.desktop|(command -v|which) sed' '^(giooscheck|giocoso-installer)\.sh$'
 }
 
 # ----------------------------------------------------------------------------------------------------

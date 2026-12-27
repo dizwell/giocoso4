@@ -48,8 +48,8 @@ if [[ -z $INSTCOMMIT || -z $INSTBRANCH ]]; then
 else
   if [[ $INSTBRANCH == "beta" ]]; then KIND="beta"; else KIND="stable"; fi
   LATEST=$(wget -qO- --tries=1 --timeout=15 "https://api.github.com/repos/dizwell/giocoso4/commits/$INSTBRANCH" 2>/dev/null)
-  LCOMMIT=$(echo "$LATEST" | grep -m1 '"sha"' | sed 's/.*"sha": *"\([0-9a-f]*\)".*/\1/')
-  LDATE=$(echo "$LATEST" | grep -m1 '"date"' | sed 's/.*"date": *"\([^"]*\)".*/\1/')
+  LCOMMIT=$(echo "$LATEST" | grep -m1 '"sha"' | $SEDPROG 's/.*"sha": *"\([0-9a-f]*\)".*/\1/')
+  LDATE=$(echo "$LATEST" | grep -m1 '"date"' | $SEDPROG 's/.*"date": *"\([^"]*\)".*/\1/')
   if [[ ! $LCOMMIT =~ ^[0-9a-f]{40}$ ]]; then
     MSG="Giocoso couldn't reach GitHub to check. Please check your network connection and try again."
   else

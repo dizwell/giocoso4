@@ -322,7 +322,7 @@ done
 if [[ $1 == rgflip ]]; then
   # G was pressed: resume that very recording at once; its new ReplayGain state is in rgsession.txt (G55). The flag is
   # read and removed before playing, so a further G during this play leaves a fresh one for the menu loop
-  CHOSENRECORD=$(sed -n 2p "$CONFDIR/txt/rgflip.txt")
+  CHOSENRECORD=$($SEDPROG -n 2p "$CONFDIR/txt/rgflip.txt")
   rm -f "$CONFDIR/txt/rgflip.txt" 2>/dev/null
   if [[ -n $CHOSENRECORD ]]; then
     RGREWIND=0
