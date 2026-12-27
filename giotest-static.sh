@@ -307,11 +307,16 @@ function check_variables {
   # Supplied from outside the scripts: the shell, the environment, the configuration file and programvariables.txt
   local ext="HOME PATH PWD OLDPWD USER LOGNAME SHELL TERM LANG DISPLAY TMPDIR HOSTNAME IFS OSTYPE MACHTYPE HOSTTYPE
     BASH BASHPID BASH_VERSION BASH_SOURCE BASH_REMATCH PIPESTATUS FUNCNAME RANDOM SECONDS LINENO OPTARG OPTIND REPLY UID EUID
-    LC_ALL LC_CTYPE LC_NUMERIC BROWSER PULSE_SERVER DIALOGRC DIALOGOPTS XDG_RUNTIME_DIR COLUMNS LINES"
+    LC_ALL LC_CTYPE LC_NUMERIC BROWSER PULSE_SERVER DIALOGRC DIALOGOPTS XDG_RUNTIME_DIR COLUMNS LINES
+    ID_LIKE Status"                                    # From /etc/os-release, and a dpkg-query field name (not a Bash variable at all)
   local cfg="$TMP/cfg.txt"
   # Configuration keys are read with grep KEY= (not assigned as KEY= in code) so allow what gioparse.sh reads
   $GREP -ohE '[A-Z][A-Z0-9_]{3,}=' "$BIN"/gioparse.sh "$BIN"/gioconfconstruct.sh "$BIN"/giooscheck.sh 2>/dev/null | tr -d '=' | sort -u > "$cfg"
   printf '%s\n' $ext | sort -u > "$TMP/ext.txt"
+  # Names built as they are set, such as  printf -v "KEEP_$colname": anything that starts with that fixed part counts as assigned
+  local built
+  built=$($GREP -ohE 'printf -v "[A-Z][A-Za-z0-9]*_\$' "$body" | sed -E 's/^printf -v "//; s/\$$//' | sort -u | paste -sd'|' -)
+  if [[ -n $built ]]; then $GREP -E "^($built)" "$used" >> "$assigned"; sort -u "$assigned" -o "$assigned"; fi
   local unknown
   unknown=$(comm -23 "$used" "$assigned" | comm -23 - "$TMP/ext.txt" | comm -23 - "$cfg")
   if [[ -z $unknown ]]; then pass "every upper-case variable that is read is assigned somewhere"
