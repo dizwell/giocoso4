@@ -149,7 +149,7 @@ if load_fn footer_line giofunctions.sh; then
   footer_line Skip
   [[ $FOOTER == *"E"*$'x'* ]] && pass "Exit keeps its hotkey letter" || fail "Exit lost its hotkey letter"
   DIRECT_PLAY=1; footer_line
-  check "minig: four items only" "Autostop     Terminate     Skip     Repeat" "$(plain "$FOOTER")"
+  check "minig: five items only" "Autostop   Terminate   Pause   Skip   Repeat" "$(plain "$FOOTER")"
   footer_line Terminate
   [[ $FOOTER == *"${RV}Terminate${OFF}"* ]] && pass "minig: Terminate in reverse video" || fail "minig: Terminate should be in reverse video"
   DIRECT_PLAY=0; FOLDERPLAY=1; footer_line
