@@ -259,9 +259,10 @@ function check_functions {
   # Words that are both case labels and function names (not real functions)
   local never=() fn n
   while IFS= read -r fn; do
-    # Calls only: a definition line ("function name {") does not match this pattern, so nothing to subtract
+    # Calls only: a definition line ("function name {") does not match this pattern, so nothing to subtract. The closing
+    # bracket is there for calls straight after a case label, such as  9 ) check_new_version;
     n=$($GAWK -v fn="$fn" '
-      { if ($0 ~ ("((^|[;&|(!]|[$][(])[ \t]*|(then|do|else|if|elif|while|until)[ \t]+)" fn "([ \t;)]|$)")) c++
+      { if ($0 ~ ("((^|[;&|()!]|[$][(])[ \t]*|(then|do|else|if|elif|while|until)[ \t]+)" fn "([ \t;)]|$)")) c++
         else if ($0 ~ ("trap[ \t]+[\"\x27]?" fn "([ \t\"\x27]|$)")) c++ }
       END { print c + 0 }' "$body")
     [[ $n -eq 0 ]] && never+=("$fn")
@@ -270,13 +271,13 @@ function check_functions {
 
   # Calls to underscore-style names (function-like) that are not defined anywhere
   local calls="$TMP/calls.txt" undefined=()
-  $GREP -ohE '((^|[;&|(!]|\$\()[[:space:]]*|(then|do|else|if|elif|while|until)[[:space:]]+)[a-z][a-z0-9]*_[a-z0-9_]+([[:space:]]|;|\)|$)' "$body" |
-    sed -E 's/^[;&|(!]?[[:space:]]*((then|do|else|if|elif|while|until)[[:space:]]+|\$\()?[[:space:]]*//; s/[[:space:];)]*$//' | sort -u > "$calls"
+  $GREP -ohE '((^|[;&|()!]|\$\()[[:space:]]*|(then|do|else|if|elif|while|until)[[:space:]]+)[a-z][a-z0-9]*_[a-z0-9_]+([[:space:]]|;|\)|$)' "$body" |
+    sed -E 's/^[;&|()!]?[[:space:]]*((then|do|else|if|elif|while|until)[[:space:]]+|\$\()?[[:space:]]*//; s/[[:space:];)]*$//' | sort -u > "$calls"
   while IFS= read -r n; do
     [[ -z $n ]] && continue
     $GREP -qx "$n" "$defs" && continue
     command -v "$n" >/dev/null 2>&1 && continue
-    case "$n" in sw_vers|edit_existing|view_any|os_type|global_recordings|query_name|duration_secs|daily_seconds|x86_64) continue;; esac
+    case "$n" in sw_vers|edit_existing|view_any|os_type|global_recordings|query_name|duration_secs|daily_seconds|num_recordings|x86_64) continue;; esac
     undefined+=("$n")
   done < "$calls"
   if [[ ${#undefined[@]} -eq 0 ]]; then pass "no calls to undefined functions"; else warn "function-like words that are not defined (review)" "${undefined[@]}"; fi
