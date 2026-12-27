@@ -5,7 +5,7 @@
 # timebar or who are hard-excluded from default selection.
 #
 ####################################################################
-REPORT_DATE=$(date "+%a %d %b %Y %H:%M:%S %Z")
+REPORT_DATE=$($DATEPROG "+%a %d %b %Y %H:%M:%S %Z")
 REPORT_FILE="$CONFDIR/txt/excludes.html"
 rm -rf "$REPORT_FILE" 2>/dev/null
 

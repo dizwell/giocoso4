@@ -4,7 +4,7 @@
 # giorptplayshist.sh: Recent and Complete play history reports
 #
 ####################################################################      
-REPORT_DATE=$(date "+%a %d %b %Y %H:%M:%S %Z")
+REPORT_DATE=$($DATEPROG "+%a %d %b %Y %H:%M:%S %Z")
 REPORT_FILE="$CONFDIR/txt/all_plays.html"
 rm -f "$REPORT_FILE" 2>/dev/null
 

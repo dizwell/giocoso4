@@ -178,7 +178,7 @@ if [[ -z $MARIADBDUMP ]]; then BACKUPSUCCESS="NODUMP"; return; fi     # No dump 
 # Each backup gets its own name, to the second, so no backup ever overwrites another. The dump goes to a temporary
 # .part file first, which only becomes a .sql backup if the dump succeeds: a failed dump is deleted, so the Restore
 # list only ever shows complete backups.
-BACKUPFILE="$BACKUP_DIR/giocoso4-$(date +%Y%m%d-%H%M%S).sql"
+BACKUPFILE="$BACKUP_DIR/giocoso4-$($DATEPROG +%Y%m%d-%H%M%S).sql"
 if "$MARIADBDUMP" -h "$SOURCEHOST" -P "$SOURCEPORT" -u "$SOURCEUSR" -p"$SOURCEPWD" "$SOURCEDB" > "$BACKUPFILE.part" 2>/dev/null && mv -f "$BACKUPFILE.part" "$BACKUPFILE"; then
   BACKUPSUCCESS="YES"
   # Keep only the ten newest backups of this kind (the names sort oldest to newest). Older-style one-a-day backups

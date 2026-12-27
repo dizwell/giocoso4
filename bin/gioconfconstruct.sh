@@ -207,7 +207,7 @@ done
 # First backup the existing configuration file
 # ====================================================================
 if [[ -f $CONFDIR/txt/giocoso.conf ]]; then
-  cp "$CONFDIR/txt/giocoso.conf" "$CONFDIR/txt/giocoso.conf-$(date +%F-%T).bkp"
+  cp "$CONFDIR/txt/giocoso.conf" "$CONFDIR/txt/giocoso.conf-$($DATEPROG +%F-%T).bkp"
   BKPS=("$CONFDIR/txt"/giocoso.conf-*.bkp)                                # Keep only the ten most recent backups: the names
   if [[ ${#BKPS[@]} -gt 10 && -f ${BKPS[0]} ]]; then                         # carry the date and time, so name order is age order
     rm -f "${BKPS[@]:0:${#BKPS[@]}-10}"
@@ -229,7 +229,7 @@ for colourpair in HOTKEY:11 DRAWLINES:2 MAINTEXT:15 LOGO:6 INFOTEXT:11 SPINNER:1
 done
 
 cat > "$CONFDIR/txt/giocoso.conf" <<CONFEOF
-# New Giocoso Configuration File, created $(date)
+# New Giocoso Configuration File, created $($DATEPROG)
 # ====================================================================
 
 # Colour Constants (alter at your peril!)

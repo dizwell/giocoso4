@@ -44,14 +44,14 @@ if [[ $(uname -s) == Darwin ]]; then
       find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
     fi
   else # Same as above, but without the spinner
-    echo "$(date '+%Y-%m-%d %H:%M:%S') Starting non-interactive file system scan of $SEARCHDIR..." >> "$CONFDIR/txt/dbops/dbrefresh.log"
+    echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') Starting non-interactive file system scan of $SEARCHDIR..." >> "$CONFDIR/txt/dbops/dbrefresh.log"
     if command -v fd >/dev/null 2>&1; then
       fd . "$SEARCHDIR" -e flac -x echo "{//}" | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     else
       find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     fi
 	FLACCOUNT=$(($(wc -l < "$CONFDIR/txt/dbops/filesystem_flacs.txt")))
-	echo "$(date '+%Y-%m-%d %H:%M:%S') $FLACCOUNT files found on the file system" >> "$CONFDIR/txt/dbops/dbrefresh.log"
+	echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') $FLACCOUNT files found on the file system" >> "$CONFDIR/txt/dbops/dbrefresh.log"
   fi
   
 else
@@ -63,14 +63,14 @@ else
       find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
     fi
   else # Same as above, but without the spinner
-    echo "$(date '+%Y-%m-%d %H:%M:%S') Starting non-interactive file system scan of $SEARCHDIR..." >> "$CONFDIR/txt/dbops/dbrefresh.log"
+    echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') Starting non-interactive file system scan of $SEARCHDIR..." >> "$CONFDIR/txt/dbops/dbrefresh.log"
     if command -v fd >/dev/null 2>&1; then
       fd . "$SEARCHDIR" -e flac -x echo "{//}" | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     else
       find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     fi
 	FLACCOUNT=$(($(wc -l < "$CONFDIR/txt/dbops/filesystem_flacs.txt")))
-	echo "$(date '+%Y-%m-%d %H:%M:%S') $FLACCOUNT files found on the file system" >> "$CONFDIR/txt/dbops/dbrefresh.log"
+	echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') $FLACCOUNT files found on the file system" >> "$CONFDIR/txt/dbops/dbrefresh.log"
   fi	
 fi	  
 }
@@ -85,7 +85,7 @@ if [[ $PROMPTS == "on" ]]; then
 else
   "${PROCONN[@]}" -N -B -e "select concat('$FILEPREFIX', filesuffix) from global_recordings order by 1" > "$CONFDIR/txt/dbops/db_flacs.txt"
   DBCOUNT=$(($(wc -l < "$CONFDIR/txt/dbops/db_flacs.txt")))
-  echo "$(date '+%Y-%m-%d %H:%M:%S') $DBCOUNT files found in the database" >> "$CONFDIR/txt/dbops/dbrefresh.log"
+  echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') $DBCOUNT files found in the database" >> "$CONFDIR/txt/dbops/dbrefresh.log"
 fi
 }
 
@@ -185,7 +185,7 @@ for f in "${newflacfolders[@]}"; do
   if [[ $PROMPTS == "on" ]]; then
     show_scan_progress                                         # On screen: show the folder and the gauge
   else
-    echo "$(date '+%Y-%m-%d %H:%M:%S') Analysing $f" >> "$CONFDIR/txt/dbops/dbrefresh.log"   # Unattended (cron, say): just log it
+    echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') Analysing $f" >> "$CONFDIR/txt/dbops/dbrefresh.log"   # Unattended (cron, say): just log it
   fi
   if [[ -n $f ]]; then
     analyse_folder
@@ -210,13 +210,13 @@ DEADCOUNT=$(($(wc -l < "$CONFDIR/txt/dbops/dead_flacs.txt" 2>/dev/null || echo 0
 if (( DBCOUNT == 0 || DEADCOUNT * 5 <= DBCOUNT )); then return 0; fi
 if [[ $PROMPTS == "on" ]]; then
   if dialog --stdout --backtitle "Giocoso Database Refresh" --title " Data Loss Warning! " --no-mouse --defaultno --yesno "\n$(thousands $DEADCOUNT) of the $(thousands $DBCOUNT) recordings in the database could not be found in your music folder. Continuing would remove them from the database. Is your music folder fully available?\n\nAre you sure you want to continue?" 14 80; then
-    echo "$(date '+%Y-%m-%d %H:%M:%S') $DEADCOUNT of $DBCOUNT recordings were not found in the music folder: refresh continued at the user's request." >> "$CONFDIR/txt/dbops/dbrefresh.log"
+    echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') $DEADCOUNT of $DBCOUNT recordings were not found in the music folder: refresh continued at the user's request." >> "$CONFDIR/txt/dbops/dbrefresh.log"
     return 0
   fi
   dialog --stdout --backtitle "Giocoso Database Refresh" --title " Refresh Cancelled! " --msgbox "\nThe database refresh has been cancelled.\n\nNothing about your existing Giocoso database has been altered." 12 80
-  echo "$(date '+%Y-%m-%d %H:%M:%S') Refresh cancelled at the data-loss warning: $DEADCOUNT of $DBCOUNT recordings were not found in the music folder, so nothing has been changed." >> "$CONFDIR/txt/dbops/dbrefresh.log"
+  echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') Refresh cancelled at the data-loss warning: $DEADCOUNT of $DBCOUNT recordings were not found in the music folder, so nothing has been changed." >> "$CONFDIR/txt/dbops/dbrefresh.log"
 else
-  echo "$(date '+%Y-%m-%d %H:%M:%S') Unattended refresh refused: $DEADCOUNT of $DBCOUNT recordings in the database were not found in the music folder (more than a fifth), so nothing has been changed. If they really have gone, run a refresh from the menu." >> "$CONFDIR/txt/dbops/dbrefresh.log"
+  echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') Unattended refresh refused: $DEADCOUNT of $DBCOUNT recordings in the database were not found in the music folder (more than a fifth), so nothing has been changed. If they really have gone, run a refresh from the menu." >> "$CONFDIR/txt/dbops/dbrefresh.log"
 fi
 rm -f "$CONFDIR/txt/dbops/"{filesystem,db,new,dead,analysed}_flacs.txt >/dev/null 2>&1
 tput cvvis
@@ -348,7 +348,7 @@ if [[ $GOODMUSIC -eq 1 ]]; then
   if [[ $REFRESH_TYPE == "fast" ]]; then
   	printf '=%.0s' {1..80} >> "$CONFDIR/txt/dbops/dbrefresh.log"  # Append to existing log
 	printf '\n' >> "$CONFDIR/txt/dbops/dbrefresh.log"
-  	echo "$(date '+%Y-%m-%d %H:%M:%S') Starting a $REFRESH_TYPE database refresh" >> "$CONFDIR/txt/dbops/dbrefresh.log"
+  	echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') Starting a $REFRESH_TYPE database refresh" >> "$CONFDIR/txt/dbops/dbrefresh.log"
     get_fs_flacs
 	get_db_flacs
     compute_diffs
@@ -362,7 +362,7 @@ if [[ $GOODMUSIC -eq 1 ]]; then
   elif [[ $REFRESH_TYPE == "full" ]]; then
   	printf '=%.0s' {1..80} > "$CONFDIR/txt/dbops/dbrefresh.log"  # Start a new log
   	printf '\n' >> "$CONFDIR/txt/dbops/dbrefresh.log"
-  	echo "$(date '+%Y-%m-%d %H:%M:%S') Starting a $REFRESH_TYPE database refresh" >> "$CONFDIR/txt/dbops/dbrefresh.log"
+  	echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') Starting a $REFRESH_TYPE database refresh" >> "$CONFDIR/txt/dbops/dbrefresh.log"
     get_fs_flacs
 	get_db_flacs
     compute_diffs
@@ -384,7 +384,7 @@ if [[ $GOODMUSIC -eq 1 ]]; then
     dialog --stdout --backtitle "Giocoso Database Refresh" --msgbox "Database refresh complete. Press OK to return to the main menu." 8 80
 	tput cvvis
   else
-    echo "$(date '+%Y-%m-%d %H:%M:%S') File system scan completed." >> "$CONFDIR/txt/dbops/dbrefresh.log"
+    echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') File system scan completed." >> "$CONFDIR/txt/dbops/dbrefresh.log"
 	echo "Script completed in $((SECONDS / 60)) minutes $((SECONDS % 60)) seconds" >> "$CONFDIR/txt/dbops/dbrefresh.log"
 	printf '=%.0s' {1..80} >> "$CONFDIR/txt/dbops/dbrefresh.log"
 	printf '\n\n\n' >> "$CONFDIR/txt/dbops/dbrefresh.log"

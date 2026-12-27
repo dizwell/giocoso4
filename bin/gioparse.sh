@@ -166,11 +166,11 @@ if [[ -f "$CONFDIR/txt/giocoso.conf" ]]; then
 
   # Now to determine how to connect to the Giocoso database. It should be Mariadb, but some distros
   # may still use the 'mysql' alias.
-  MARIAPRESENT=$(mysql --version 2> /dev/null | grep MariaDB | wc -l)
+  MARIAPRESENT=$(mysql --version 2> /dev/null | $GREPPROG MariaDB | wc -l)
   if [[ $MARIAPRESENT -eq 1 ]]; then
-    if mariadb --help 2>/dev/null | grep -q -- '--ssl-mode'; then
+    if mariadb --help 2>/dev/null | $GREPPROG -q -- '--ssl-mode'; then
       SSL_OPTS="--ssl-mode=DISABLED"
-    elif mariadb --help 2>/dev/null | grep -q -- '--skip-ssl'; then
+    elif mariadb --help 2>/dev/null | $GREPPROG -q -- '--skip-ssl'; then
       SSL_OPTS="--skip-ssl"
     else
       SSL_OPTS=""
@@ -225,7 +225,7 @@ else
   # If no existing configuration file exists, create one using all-default values and then re-parse it.
   # Text values are double-quoted because the file gets sourced, and values may contain spaces.
   cat > "$CONFDIR/txt/giocoso.conf" <<CONFEOF
-# New Giocoso Configuration File, created $(date),
+# New Giocoso Configuration File, created $($DATEPROG),
 # with all parameters set to their default values.
 # ====================================================================
 

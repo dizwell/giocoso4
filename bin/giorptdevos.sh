@@ -2,7 +2,7 @@
 ####################################################################
 # giorptdevos: Reporting on plays by device and operating system
 ####################################################################
-REPORT_DATE=$(date "+%a %d %b %Y %H:%M:%S %Z")
+REPORT_DATE=$($DATEPROG "+%a %d %b %Y %H:%M:%S %Z")
 REPORT_FILE="$CONFDIR/txt/devices.html"
 rm -rf "$REPORT_FILE" 2>/dev/null
 

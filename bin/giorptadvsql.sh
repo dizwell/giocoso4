@@ -64,7 +64,7 @@ if ! [[ -f $CONFDIR/txt/advsqlreport.txt ]]; then
 fi
 
 while [[ $RETURNTOMENU -ne 1 ]]; do
-  REPORT_DATE=$(date "+%a %d %b %Y %H:%M:%S %Z")
+  REPORT_DATE=$($DATEPROG "+%a %d %b %Y %H:%M:%S %Z")
   dialog --backtitle "Giocoso Advanced SQL Reporting - $SQLDEST" --title "  Enter your complete select query below " --extra-button --extra-label "Clear" --editbox "$CONFDIR/txt/advsqlreport.txt" 12 90 2>"$FILENAME"
   exitStatus=$?
   if [[ $exitStatus -eq 1 ]] || [[ $exitStatus -eq 255 ]]; then        # They've pressed Cancel or ESC

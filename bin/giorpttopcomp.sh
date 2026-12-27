@@ -5,7 +5,7 @@
 # time, along with a report of plays grouped by genre.
 #
 ####################################################################
-REPORT_DATE=$(date "+%a %d %b %Y %H:%M:%S %Z")
+REPORT_DATE=$($DATEPROG "+%a %d %b %Y %H:%M:%S %Z")
 REPORT_FILE="$CONFDIR/txt/topcomposers.html"
 rm -rf "$REPORT_FILE" 2>/dev/null
 

@@ -4,7 +4,7 @@
 # giorptallrecs.sh: A report listing all recordings
 #
 ####################################################################      
-REPORT_DATE=$(date "+%a %d %b %Y %H:%M:%S %Z")
+REPORT_DATE=$($DATEPROG "+%a %d %b %Y %H:%M:%S %Z")
 REPORT_FILE="$CONFDIR/txt/all_recordings.html"
 rm -f "$REPORT_FILE" 2>/dev/null
 

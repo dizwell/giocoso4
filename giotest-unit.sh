@@ -21,6 +21,7 @@ if [[ -d $ROOT/bin ]]; then BIN="$ROOT/bin"; else BIN="$ROOT"; fi
 # GNU tools if installed (macOS), plain ones otherwise; the scripts themselves use these names.
 GREPPROG=$(command -v ggrep || command -v grep)
 SEDPROG=$(command -v gsed || command -v sed)
+DATEPROG=$(command -v gdate || command -v date)
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/giounit.XXXXXX"); trap 'rm -rf "$TMP"' EXIT
 
 function heading { echo; echo "== $1"; }

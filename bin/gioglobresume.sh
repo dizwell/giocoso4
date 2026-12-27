@@ -211,7 +211,7 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
   fi
   
   # This bit does the actual playing of the virtual playlist, adding one second of silence on to the end, to ensure the playback completes properly.
-  PLAYSTART_CLOCKTIME=$(date +%s)
+  PLAYSTART_CLOCKTIME=$($DATEPROG +%s)
   printf '%s\n' "$PWD" > "$CONFDIR/txt/nowplaying.txt"     # Marks a play in progress, and records its folder for get_rechash
   sleep 1 # Just to give things time to catch up
   
@@ -239,7 +239,7 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
     fi
   fi
 
-  POSTPLAY_CLOCKTIME=$(date +%s)
+  POSTPLAY_CLOCKTIME=$($DATEPROG +%s)
   PLAY_ELAPSEDTIME=$(( POSTPLAY_CLOCKTIME - PLAYSTART_CLOCKTIME ))              # Want to determine how long ffmpeg played music for
 
   # Clean Up after Play Completes
@@ -274,7 +274,7 @@ PLAYALBUM=$($METAFLAC $UTFCHARS --show-tag=Album "$f" 2>/dev/null | $SEDPROG 's/
 PLAYGENRE=$($METAFLAC $UTFCHARS --show-tag=Genre "$f" 2>/dev/null | $SEDPROG 's/.*=//g' 2>/dev/null)
 PLAYPERFORMER=$($METAFLAC $UTFCHARS --show-tag=Performer "$f" 2>/dev/null | $SEDPROG 's/.*=//g' 2>/dev/null)
 
-PLAYDATE=$(date)
+PLAYDATE=$($DATEPROG)
 OS=""
 if [[ -f /etc/os-release ]]; then                        # Linux only: MacOS has no such file (and is handled by sw_vers below)
   OS=$($GREPPROG -w NAME= /etc/os-release | gawk -F "=" '{print $2}' | $SEDPROG "s/\"//g")
@@ -296,7 +296,7 @@ if [[ -z "$OS" ]]; then
   OS="$PRODUCT_NAME $CODE_NAME"
 fi
 DEVICE=$(hostname)
-CURDATETIME=$(date '+%F %H:%M:%S')
+CURDATETIME=$($DATEPROG '+%F %H:%M:%S')
 PLAYHASHVALUE=$(echo -n "$PLAYARTIST$PLAYALBUM$PLAYDATE" | $MD5PROG | gawk '{print $1}')                  # Must be computed on the raw value of the ARTIST/ALBUM tag data, before mucking with them for SQL insert reasons
 RECHASHVALUE=$(echo -n "$PLAYARTIST$PLAYALBUM" | $MD5PROG | gawk '{print $1}')                            # Must be computed on the raw value of the ARTIST/ALBUM/DATE tag data, before mucking with them for SQL insert reasons
 
@@ -308,11 +308,11 @@ ALBUMDIR=$(echo "$albumdir" | $SEDPROG "s/'/\'\'/g" 2>/dev/null | $SEDPROG "s/;/
 FOLDERNAME=$(gbasename "$ALBUMDIR")
 
 # Keep trying to record the play for up to 30 seconds before abandoning
-STARTTIME=$(date +%s)
+STARTTIME=$($DATEPROG +%s)
 until "${PROCONN[@]}" -e "insert into global_plays (playdate, foldername, composer, composition, genre, performer, duration, devicename, os_type, rechashvalue, playhashvalue) values ('$CURDATETIME','$FOLDERNAME','$PLAYARTIST','$PLAYALBUM','$PLAYGENRE','$PLAYPERFORMER','$PLAYLENGTH', '$DEVICE', '$OS', '$RECHASHVALUE','$PLAYHASHVALUE')" 2>/dev/null &&
       "${PROCONN[@]}" -e "delete from global_pauses where rechashvalue='$RECHASHVALUE'" 2>/dev/null
 do
-  if [[ $(($(date +%s) - STARTTIME)) -ge 30 ]]; then
+  if [[ $(($($DATEPROG +%s) - STARTTIME)) -ge 30 ]]; then
     break
   fi
   sleep 5

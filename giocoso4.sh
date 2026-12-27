@@ -48,8 +48,8 @@ if [[ -z $INSTCOMMIT || -z $INSTBRANCH ]]; then
 else
   if [[ $INSTBRANCH == "beta" ]]; then KIND="beta"; else KIND="stable"; fi
   LATEST=$(wget -qO- --tries=1 --timeout=15 "https://api.github.com/repos/dizwell/giocoso4/commits/$INSTBRANCH" 2>/dev/null)
-  LCOMMIT=$(echo "$LATEST" | grep -m1 '"sha"' | $SEDPROG 's/.*"sha": *"\([0-9a-f]*\)".*/\1/')
-  LDATE=$(echo "$LATEST" | grep -m1 '"date"' | $SEDPROG 's/.*"date": *"\([^"]*\)".*/\1/')
+  LCOMMIT=$(echo "$LATEST" | $GREPPROG -m1 '"sha"' | $SEDPROG 's/.*"sha": *"\([0-9a-f]*\)".*/\1/')
+  LDATE=$(echo "$LATEST" | $GREPPROG -m1 '"date"' | $SEDPROG 's/.*"date": *"\([^"]*\)".*/\1/')
   if [[ ! $LCOMMIT =~ ^[0-9a-f]{40}$ ]]; then
     MSG="Giocoso couldn't reach GitHub to check. Please check your network connection and try again."
   else
@@ -286,7 +286,7 @@ fi
 function start_playback {
 # This bit does the actual playing of the virtual playlist, adding one second of silence on to the end, to ensure the playback completes properly.
 PLAY_OFFSET=0
-PLAYSTART_CLOCKTIME=$(date +%s)
+PLAYSTART_CLOCKTIME=$($DATEPROG +%s)
 printf '%s\n' "$PWD" > "$CONFDIR/txt/nowplaying.txt"     # Marks a play in progress, and records its folder for get_rechash
 if [[ $DIRECT_PLAY -eq 1 ]]; then trap '' SIGHUP; fi    # minig: ffmpeg and gawk inherit this, so a dropped connection doesn't stop the music
     
@@ -445,11 +445,11 @@ if [[ ${ANNOUNCEPLAY^^} == "YES" ]]; then
   	  else	
 	    # Some exotic voices differ on different versions of macOS, so check the required voice
   	    # is actually present and default to 'Daniel' if not
-  	    if ! say -v '?' | awk '{print $1}' | grep -Fxq "$VOICECOMPOSER"; then
+  	    if ! say -v '?' | awk '{print $1}' | $GREPPROG -Fxq "$VOICECOMPOSER"; then
   	      VOICECOMPOSER="Daniel"
   	    fi
 	  
-  	    if ! say -v '?' | awk '{print $1}' | grep -Fxq "$VOICECOMPOSITION"; then
+  	    if ! say -v '?' | awk '{print $1}' | $GREPPROG -Fxq "$VOICECOMPOSITION"; then
   	      VOICECOMPOSITION="Daniel"
   	    fi
 
@@ -642,7 +642,7 @@ if [[ -d $PLAYDIR ]]; then
 
   # Find the first file in the folder and check it's a valid FLAC. No point proceeding if not.
   f=$(find "$PLAYDIR" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
-  if [[ -n "$f" ]] && file "$f" | grep -q 'FLAC audio'; then
+  if [[ -n "$f" ]] && file "$f" | $GREPPROG -q 'FLAC audio'; then
     :
   else
     clear; source "$CONFDIR/bin/giomenudraw.sh" short
@@ -666,7 +666,7 @@ display_data
 perform_countdown
 announce_play
 start_playback
-  POSTPLAY_CLOCKTIME=$(date +%s)
+  POSTPLAY_CLOCKTIME=$($DATEPROG +%s)
   PLAY_ELAPSEDTIME=$(( POSTPLAY_CLOCKTIME - PLAYSTART_CLOCKTIME ))              # Want to determine how long ffmpeg played music for
 end_playback
 }
@@ -678,7 +678,7 @@ PLAYALBUM=$($METAFLAC $UTFCHARS --show-tag=Album "$f" 2>/dev/null | $SEDPROG s/.
 PLAYGENRE=$($METAFLAC $UTFCHARS --show-tag=Genre "$f" 2>/dev/null | $SEDPROG s/.*=//g)
 PLAYPERFORMER=$($METAFLAC $UTFCHARS --show-tag=Performer "$f" 2>/dev/null | $SEDPROG s/.*=//g)
 
-PLAYDATE=$(date)
+PLAYDATE=$($DATEPROG)
 OS=""
 if [[ -f /etc/os-release ]]; then                        # Linux only: MacOS has no such file (and is handled by sw_vers below)
   OS=$($GREPPROG -w NAME= /etc/os-release | gawk -F "=" '{print $2}' | $SEDPROG "s/\"//g")
@@ -700,7 +700,7 @@ if [[ -z "$OS" ]]; then
   OS="$PRODUCT_NAME $CODE_NAME"
 fi
 COMPUTER=$(hostname)
-CURDATETIME=$(date '+%F %H:%M:%S')
+CURDATETIME=$($DATEPROG '+%F %H:%M:%S')
 PLAYHASHVALUE=$(echo -n "$PLAYARTIST$PLAYALBUM$PLAYDATE" | $MD5PROG | gawk '{print $1}')                  # Must be computed on the raw value of the ARTIST/ALBUM tag data, before mucking with them for SQL insert reasons
 RECHASHVALUE=$(echo -n "$PLAYARTIST$PLAYALBUM" | $MD5PROG | gawk '{print $1}')                            # Must be computed on the raw value of the ARTIST/ALBUM/DATE tag data, before mucking with them for SQL insert reasons
 
@@ -712,11 +712,11 @@ ALBUMDIR=$(echo "$albumdir" | $SEDPROG "s/'/\'\'/g" | $SEDPROG "s/;//g")        
 FOLDERNAME=$(gbasename "$ALBUMDIR")
 
 # Keep trying to record the play for up to 30 seconds before abandoning
-STARTTIME=$(date +%s)
+STARTTIME=$($DATEPROG +%s)
 until "${PROCONN[@]}" -e "insert into global_plays (playdate, foldername, composer, composition, genre, performer, duration, devicename, os_type, rechashvalue, playhashvalue) values ('$CURDATETIME','$FOLDERNAME','$PLAYARTIST','$PLAYALBUM','$PLAYGENRE','$PLAYPERFORMER','$PLAYLENGTH', '$COMPUTER', '$OS', '$RECHASHVALUE','$PLAYHASHVALUE')" 2>/dev/null &&
       "${PROCONN[@]}" -e "delete from global_pauses where rechashvalue='$RECHASHVALUE'" 2>/dev/null
 do
-  if [[ $(($(date +%s) - STARTTIME)) -ge 30 ]]; then
+  if [[ $(($($DATEPROG +%s) - STARTTIME)) -ge 30 ]]; then
     break
   fi
   sleep 5
