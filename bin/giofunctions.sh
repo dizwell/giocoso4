@@ -58,7 +58,7 @@ if [[ $DIRECT_PLAY -eq 1 ]]; then
 elif [[ $FOLDERPLAY -eq 1 ]]; then
   items=(Terminate Repeat Exit)                               # A direct (folder) play: one folder, nothing written to the database
 else
-  items=(Autostop Terminate Pause Skip Repeat Notes "Toggle ReplayGain" Exit)
+  items=(Autostop Terminate Pause Skip Repeat Notes ReplayGain Exit)
 fi
 
 FOOTER=""
@@ -67,8 +67,8 @@ for item in "${items[@]}"; do
     word="\033[7m${item}\033[0m"                              # Active: reverse video
   elif [[ $item == "Exit" ]]; then
     word="E\033[93mx\033[0mit"                                # Exit's hotkey is the 'x'
-  elif [[ $item == "Toggle ReplayGain" ]]; then
-    word="Toggle Replay\033[93mG\033[0main"                   # Toggle ReplayGain's hotkey is the 'G' of 'Gain'
+  elif [[ $item == "ReplayGain" ]]; then
+    word="Replay\033[93mG\033[0main"                   # ReplayGain's hotkey is the 'G' of 'Gain'
   else
     word="\033[93m${item:0:1}\033[0m${item:1}"                # Everything else: first letter is the hotkey
   fi
