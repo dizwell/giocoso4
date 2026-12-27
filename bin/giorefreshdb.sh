@@ -36,17 +36,17 @@ exit 0
 function get_fs_flacs {
 if [[ $(uname -s) == Darwin ]]; then 
   if [[ $PROMPTS == "on" ]]; then
-    # Start by getting a list of all folders containing FLAC files, regardless of fast or full refresh (Find and fd are deliberately hard-coded here)
+    # Start by getting a list of all folders containing FLAC files, regardless of fast or full refresh ($FDPROG is fd or, on Debian and Ubuntu, fdfind; find is the fallback if it is missing)
     tput cup 25 1; MESSAGE="Scanning file system for FLACs. Please wait..."  
-    if command -v fd >/dev/null 2>&1; then
-      fd . "$SEARCHDIR" -e flac -x echo "{//}" | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
+    if command -v "$FDPROG" >/dev/null 2>&1; then
+      $FDPROG . "$SEARCHDIR" -e flac -x echo "{//}" | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
     else
       find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
     fi
   else # Same as above, but without the spinner
     echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') Starting non-interactive file system scan of $SEARCHDIR..." >> "$CONFDIR/txt/dbops/dbrefresh.log"
-    if command -v fd >/dev/null 2>&1; then
-      fd . "$SEARCHDIR" -e flac -x echo "{//}" | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
+    if command -v "$FDPROG" >/dev/null 2>&1; then
+      $FDPROG . "$SEARCHDIR" -e flac -x echo "{//}" | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     else
       find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | iconv -f UTF-8-MAC -t UTF-8 | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     fi
@@ -57,15 +57,15 @@ if [[ $(uname -s) == Darwin ]]; then
 else
   # Same code block, but without the normalisation code required to deal with Unicode characters on macOS	
   if [[ $PROMPTS == "on" ]]; then
-    if command -v fd >/dev/null 2>&1; then
-      fd . "$SEARCHDIR" -e flac -x echo "{//}" | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
+    if command -v "$FDPROG" >/dev/null 2>&1; then
+      $FDPROG . "$SEARCHDIR" -e flac -x echo "{//}" | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
     else
       find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt" & spinner $!
     fi
   else # Same as above, but without the spinner
     echo "$($DATEPROG '+%Y-%m-%d %H:%M:%S') Starting non-interactive file system scan of $SEARCHDIR..." >> "$CONFDIR/txt/dbops/dbrefresh.log"
-    if command -v fd >/dev/null 2>&1; then
-      fd . "$SEARCHDIR" -e flac -x echo "{//}" | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
+    if command -v "$FDPROG" >/dev/null 2>&1; then
+      $FDPROG . "$SEARCHDIR" -e flac -x echo "{//}" | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     else
       find "$SEARCHDIR" -name "*.flac" ! -name '._*' -exec dirname {} + | sort --parallel=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) -u 2>/dev/null >> "$CONFDIR/txt/dbops/filesystem_flacs.txt"
     fi
