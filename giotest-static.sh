@@ -241,8 +241,14 @@ function check_gotchas {
   gotcha FAIL "no doubled closing quote after an expansion (\"\${X}\"\" -N ...): throws every later quote out of step" '\}""[[:space:]]'
   gotcha WARN "no single-bracket string test on an unquoted variable: '[ \$var == x ]' errors if empty" '(^|[^[])\[ \$[A-Za-z_]+ (==|=|!=) '
   gotcha WARN "no single-bracket '[ -z \$var ]' (use [[ ]], which copes with spaces and empties)" '(^|[^[])\[ -[zn] \$[A-Za-z_]+ \]'
-  # Two scripts must use plain sed: giooscheck.sh is what sets $SEDPROG in the first place, and the installer has no $SEDPROG
-  gotcha WARN "no plain 'sed' where \$SEDPROG should be used (BSD sed behaves differently)" '(\||\$\(|^)[[:space:]]*sed[[:space:]]' 'SEDPROG|applications/giocoso\.desktop|(command -v|which) sed' '^(giooscheck|giocoso-installer)\.sh$'
+  # Utilities and bundled programs that must be run through their variables ($SEDPROG and so on), never by name, plain or GNU
+  # (gsed) alike: the right name differs between macOS and Linux, and between distros. Two scripts are exempt: giooscheck.sh is
+  # what works the variables out, and the installer hasn't got them. giocoso4.sh's DIALOGDATE line runs before they are loaded.
+  local before='([|;&(`!]|^|(^|[[:space:]])(then|do|else|if|elif|while|until|sudo|xargs|exec)[[:space:]])[[:space:]]*(/[A-Za-z0-9_/.-]+/)?' prog
+  for prog in 'SEDPROG:sed|gsed' 'GREPPROG:grep|ggrep|egrep|fgrep' 'DATEPROG:date|gdate' 'MD5PROG:md5sum|gmd5sum|md5' \
+              'FDPROG:fd|fdfind' 'FFMPEG:ffmpeg' 'FFPROBE:ffprobe' 'FLAC:flac' 'METAFLAC:metaflac' 'MAGICK:magick|convert' 'SIXEL:img2sixel'; do
+    gotcha WARN "no plain ${prog#*:} where \$${prog%%:*} should be used" "${before}(${prog#*:})([[:space:])\`;|]|\$)" '^[0-9]+:DIALOGDATE=' '^(giooscheck|giocoso-installer)\.sh$'
+  done
 }
 
 # ----------------------------------------------------------------------------------------------------
