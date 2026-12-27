@@ -61,7 +61,7 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
         P|p ) clear; { MENUNEXT=play; break; };;
         D|d ) clear; { MENUNEXT=database; break; };;
         R|r ) clear; { MENUNEXT=reports; break; };;
-        A|a ) clear; { MENUNEXT=admin; break; };;
+        A|a ) clear; { MENUNEXT="admin"; break; };;
         Q|q|X|x ) option=q; clear; tput cvvis; reset;;
         $'\e[D') { MENUNEXT=quit; break; };;
         $'\e[C') { MENUNEXT=database; break; };;
@@ -93,7 +93,7 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
       P|p ) clear; { MENUNEXT=play; break; };;
       D|d ) clear; { MENUNEXT=database; break; };;
       R|r ) clear; { MENUNEXT=reports; break; };;
-      A|a ) clear; { MENUNEXT=admin; break; };;
+      A|a ) clear; { MENUNEXT="admin"; break; };;
       Q|q|X|x ) option=q; clear; tput cvvis; reset;;
       $'\e[D') { MENUNEXT=quit; break; };;
       $'\e[C') { MENUNEXT=database; break; };;
@@ -148,7 +148,7 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
       P|p ) clear; { MENUNEXT=play; break; };;
       D|d ) clear; { MENUNEXT=database; break; };;
       R|r ) clear; { MENUNEXT=reports; break; };;
-      A|a ) clear; { MENUNEXT=admin; break; };;
+      A|a ) clear; { MENUNEXT="admin"; break; };;
       Q|q|X|x ) option=q; clear; tput cvvis; reset;;
       $'\e[D') { MENUNEXT=play; break; };;
       $'\e[C') { MENUNEXT=reports; break; };;
@@ -209,10 +209,10 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
     P|p ) clear; { MENUNEXT=play; break; };;
     D|d ) clear; { MENUNEXT=database; break; };;
     R|r ) clear; { MENUNEXT=reports; break; };;
-    A|a ) clear; { MENUNEXT=admin; break; };;
+    A|a ) clear; { MENUNEXT="admin"; break; };;
     Q|q|X|x ) option=q; clear; tput cvvis; reset;;
     $'\e[D') { MENUNEXT=database; break; };;
-    $'\e[C') { MENUNEXT=admin; break; };;
+    $'\e[C') { MENUNEXT="admin"; break; };;
     esac
   done
   
@@ -247,10 +247,10 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
       option="$seq"
     fi
     case $option in
-      1 ) source "$CONFDIR/bin/gioconfconstruct.sh"; sleep .5; parse_config; db_connection_check; { MENUNEXT=admin; break; };;
-      2 ) source "$CONFDIR/bin/gioexcludes.sh"; { MENUNEXT=admin; break; };;
-      3 ) source "$CONFDIR/bin/gioexempts.sh"; { MENUNEXT=admin; break; };;
-	  4 ) source "$CONFDIR/bin/giorptexcludes.sh"; { MENUNEXT=admin; break; };;
+      1 ) source "$CONFDIR/bin/gioconfconstruct.sh"; sleep .5; parse_config; db_connection_check; { MENUNEXT="admin"; break; };;
+      2 ) source "$CONFDIR/bin/gioexcludes.sh"; { MENUNEXT="admin"; break; };;
+      3 ) source "$CONFDIR/bin/gioexempts.sh"; { MENUNEXT="admin"; break; };;
+	  4 ) source "$CONFDIR/bin/giorptexcludes.sh"; { MENUNEXT="admin"; break; };;
       5 ) if [[ ! -d "$CONFDIR/tmp" ]]; then mkdir -p "$CONFDIR/tmp"; fi
           if [[ ! -s "$CONFDIR/tmp/license.txt" ]]; then
             for attempt in {1..5}; do
@@ -269,8 +269,8 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
             rm -f "$CONFDIR/tmp/license.txt"
             dialog --backtitle "Giocoso GPL v2 Software Licence" --msgbox "\nThe licence text could not be downloaded. Please check your internet connection and try again." 9 70
           fi
-          { MENUNEXT=admin; break; } ;;
-		  6 ) source "$CONFDIR/bin/gioaudtst.sh"; { MENUNEXT=admin; break; };;
+          { MENUNEXT="admin"; break; } ;;
+		  6 ) source "$CONFDIR/bin/gioaudtst.sh"; { MENUNEXT="admin"; break; };;
       7 ) if [[ $(uname -a) == *"Darwin"* ]]; then
 	        PULSEPID=$(pgrep pulseaudio)
 		  else
@@ -280,13 +280,13 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
 			sudo kill -9 $PULSEPID
 			sleep 5
 		  fi
-		  { MENUNEXT=admin; break; };; 
-      8 ) source "$CONFDIR/bin/giocolour.sh"; { MENUNEXT=admin; break; };;
-      9 ) check_new_version; { MENUNEXT=admin; break; };;
+		  { MENUNEXT="admin"; break; };; 
+      8 ) source "$CONFDIR/bin/giocolour.sh"; { MENUNEXT="admin"; break; };;
+      9 ) check_new_version; { MENUNEXT="admin"; break; };;
       P|p ) clear; { MENUNEXT=play; break; };;
       D|d ) clear; { MENUNEXT=database; break; };;
       R|r ) clear; { MENUNEXT=reports; break; };;
-      A|a ) clear; { MENUNEXT=admin; break; };;
+      A|a ) clear; { MENUNEXT="admin"; break; };;
   Q|q|X|x ) option=q; clear; tput cvvis; reset;;
    $'\e[D') { MENUNEXT=reports; break; };;
    $'\e[C') { MENUNEXT=quit; break; };;
@@ -317,9 +317,9 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
       P|p ) clear; { MENUNEXT=play; break; };;
       D|d ) clear; { MENUNEXT=database; break; };;
       R|r ) clear; { MENUNEXT=reports; break; };;
-      A|a ) clear; { MENUNEXT=admin; break; };;
+      A|a ) clear; { MENUNEXT="admin"; break; };;
       Q|q|X|x ) option=q; clear; tput cvvis; reset;;
-      $'\e[D') { MENUNEXT=admin; break; };;
+      $'\e[D') { MENUNEXT="admin"; break; };;
       $'\e[C') { MENUNEXT=play; break; };;
       esac
     done
