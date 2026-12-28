@@ -106,28 +106,8 @@ done < <($METAFLAC $UTFCHARS --show-tag=CUESHEET "${flacs[0]}" 2>/dev/null | LC_
   intrack && $1 == "INDEX" && $2 == "01" { split($3, t, ":"); print t[1] * 60 + t[2] "\t" title }')
 }
 
-# draw_details_divider: the line above the details of what is playing. It is drawn one row higher when there are track titles to
-# show, so that the title of the track being played (see show_track_title) can go beneath it.
-function draw_details_divider {
-tput setaf "$DRAWLINES"
-if [[ ${#CUE_STARTS[@]} -gt 0 ]]; then
-  tput cup 16 0; echo -en "├─────────────────────────────────────────────────┤"
-  tput cup 17 0; echo -en "│                                                 │"
-else
-  tput cup 17 0; echo -en "├─────────────────────────────────────────────────┤"
-fi
-}
-
-# fit_performers FIRSTROW: with track titles to show, there is one row fewer for the performers. If they need more rows than
-# there are, starting at FIRSTROW, the performers array is cut short and an ellipsis added.
-function fit_performers {
-local rows=$(( 16 - $1 ))
-if [[ ${#CUE_STARTS[@]} -eq 0 || $rows -lt 1 || ${#performers[@]} -le $rows ]]; then return; fi
-performers=("${performers[@]:0:$rows}")
-performers[rows-1]="${performers[rows-1]:0:44}…"
-}
-
-# show_track_title SECONDS: shows the TITLE of the track being played that many seconds into the recording. Called about once a
+# show_track_title SECONDS: shows the TITLE of the track being played that many seconds into the recording, on what is otherwise
+# the blank line between the recording's name and its performers (CUE_ROW, set when those are displayed). Called about once a
 # second during a play, so it only touches the screen when the track changes.
 function show_track_title {
 local i track=0
@@ -138,6 +118,6 @@ for i in "${!CUE_STARTS[@]}"; do
 done
 if [[ $track -eq $CUE_SHOWING ]]; then return; fi
 CUE_SHOWING=$track
-tput cup 17 4; printf '%45s' ''
-tput cup 17 4; tput setaf "$INFOTEXT"; fit_text "${CUE_TITLES[$track]}" 45
+tput cup "$CUE_ROW" 4; tput sgr0; printf '%45s' ''
+tput cup "$CUE_ROW" 4; tput setaf "$INFOTEXT"; fit_text "${CUE_TITLES[$track]}" 45
 }
