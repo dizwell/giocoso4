@@ -140,12 +140,12 @@ while [[ -f $CONFDIR/txt/nowplaying.txt ]]; do
   if [[ $DIRECT_PLAY -eq 0 ]]; then
     SEARCHFILTER=""; read -r SEARCHFILTER 2>/dev/null < "$CONFDIR/txt/searchfilter.txt"
     if [[ $SEARCHFILTER == "Global Resume" ]]; then
-      tput cup 1 59; tput setaf $MAINTEXT; echo -n "Selection:  "; tput setaf $INFOTEXT; echo -n "1"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "1 (Resumed Play)";
+      tput cup 1 60; tput setaf $MAINTEXT; echo -n "Selection:  "; tput setaf $INFOTEXT; echo -n "1"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "1 (Resumed Play)";
     else	  
-       tput cup 1 59; tput setaf $MAINTEXT; echo -n "Selection:  "; tput setaf $INFOTEXT; echo -n "$PADPLAYS"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$LINESELECTIONS";
+       tput cup 1 60; tput setaf $MAINTEXT; echo -n "Selection:  "; tput setaf $INFOTEXT; echo -n "$PADPLAYS"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$LINESELECTIONS";
     fi
-    tput cup 2 59; tput setaf $MAINTEXT; echo -n "Played:     "; tput setaf $INFOTEXT; echo -n "${POSITION_IN_STREAM:0:8}"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$DURATION_IN_HOURS"
-    tput cup 3 59; tput setaf $MAINTEXT; echo -n "Ending at:  "; tput setaf $INFOTEXT; echo -n "$ENDING_TIME"
+    tput cup 2 60; tput setaf $MAINTEXT; echo -n "Played:     "; tput setaf $INFOTEXT; echo -n "${POSITION_IN_STREAM:0:8}"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$DURATION_IN_HOURS"
+    tput cup 3 60; tput setaf $MAINTEXT; echo -n "Ending at:  "; tput setaf $INFOTEXT; echo -n "$ENDING_TIME"
     if [[ $POSITION_IN_STREAM_IN_SECS -gt 0 || $CUE_SHOWING -lt 0 ]]; then              # A 0 part-way through is only ffmpeg not saying: leave the title alone
       show_track_title $(( ${PLAY_OFFSET:-0} + POSITION_IN_STREAM_IN_SECS - LEADIN ))   # PLAY_OFFSET is where in the recording a resumed play started
     fi

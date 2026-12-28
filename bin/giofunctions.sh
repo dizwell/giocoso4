@@ -34,8 +34,8 @@ echo $(printf %.$2f $(echo "scale=$2;(((10^$2)*$1)+0.5)/(10^$2)" | bc 2>/dev/nul
 function erase_logo {
 local i                                              # Loop counter only: don't disturb a caller's own i
 for i in {0..15}; do
-  tput cup $((8 + i)) 55
-  printf '%44s' ' '
+  tput cup $((8 + i)) 58
+  printf '%42s' ' '
 done
 }
 
@@ -118,9 +118,9 @@ for i in "${!CUE_STARTS[@]}"; do
 done
 if [[ $track -eq $CUE_SHOWING ]]; then return; fi
 CUE_SHOWING=$track
-tput cup "$CUE_ROW" 4; tput sgr0; printf '%47s' ''
+tput cup "$CUE_ROW" 4; tput sgr0; printf '%50s' ''
 tput cup "$CUE_ROW" 4; tput setaf "$INFOTEXT"; echo -en "\033[1m"                           # In bold, as the recording's name is: the note tells them apart
-if [[ -n ${CUE_TITLES[$track]} ]]; then printf '♪ '; fit_text "${CUE_TITLES[$track]}" 45; fi
+if [[ -n ${CUE_TITLES[$track]} ]]; then printf '♪ '; fit_text "${CUE_TITLES[$track]}" 48; fi
 tput sgr0
 }
 
