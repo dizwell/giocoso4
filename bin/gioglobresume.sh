@@ -208,7 +208,7 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
       tput cup $((6 + $counter + $lastline_reached)) 4; echo -en "${performers[$i]}"
     done
 
-    erase_logo playing
+    erase_logo
     tput cup 5 61; "$SIXEL" "$CONFDIR/art/albumart.jpg" 2>/dev/null
 
     TERMTITLE="$displaycomp - $displaywork - $THISDISTINGUISHED_ARTIST"; TERMTITLE=${TERMTITLE:0:99}      # Usually not needed, but put a limit on composer+composition name for display purposes,  in case the terminal doesn't truncate it itself

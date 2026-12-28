@@ -32,13 +32,11 @@ echo $(printf %.$2f $(echo "scale=$2;(((10^$2)*$1)+0.5)/(10^$2)" | bc 2>/dev/nul
 }
 
 function erase_logo {
-# Wipes the logo from the right-hand panel: from column 55 on a menu screen, or 59 (erase_logo playing) on the playing screen,
-# so as not to touch either screen's dividing line or right-hand border
+# Wipes the logo from the right-hand panel, without touching the dividing line or the right-hand border
 local i                                              # Loop counter only: don't disturb a caller's own i
-local FROMCOL=55 WIDTH=44; if [[ $1 == playing ]]; then FROMCOL=59; WIDTH=41; fi
 for i in {0..15}; do
-  tput cup $((8 + i)) $FROMCOL
-  printf '%*s' $WIDTH ' '
+  tput cup $((8 + i)) 59
+  printf '%41s' ' '
 done
 }
 
