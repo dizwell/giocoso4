@@ -33,20 +33,22 @@ else
   DISPLAYHOST="Connected to $(tput setaf $INFOTEXT)$CONNECTEDTO $(tput setaf $LOGO)as client"
 fi
 
+# The logo stands LOGO_SHIFT columns further right on the playing screen, whose dividing line is further right than the menus' (G74)
 function sixel_logo {
 wordlogo
 logowidth="${LOGOSIZE%%x*}"
-tput cup 14 59; tput setaf $SPINNER; echo -en "♬♪ "; tput setaf $INFOTEXT; echo -en "The Classical Music Player"; tput setaf $SPINNER; echo -en " ♬♪"
-tput cup 16 $LOGO_POSITION; "$SIXEL" -w $logowidth "$LOGO_PATH" 2>/dev/null
+tput cup 14 $((59 + ${LOGO_SHIFT:-0})); tput setaf $SPINNER; echo -en "♬♪ "; tput setaf $INFOTEXT; echo -en "The Classical Music Player"; tput setaf $SPINNER; echo -en " ♬♪"
+tput cup 16 $((LOGO_POSITION + ${LOGO_SHIFT:-0})); "$SIXEL" -w $logowidth "$LOGO_PATH" 2>/dev/null
 }
 
 function wordlogo {
+local LOGOCOL=$((57 + ${LOGO_SHIFT:-0}))
 tput setaf $LOGO
-tput cup 8 57;  echo "  ____  _"
-tput cup 9 57;  echo " / ___|(_) ___  ___  ___  ___  ___"
-tput cup 10 57; echo "| |  _ | |/ _ \/ __|/ _ \/ __|/ _ \ "
-tput cup 11 57; echo "| |_| || | (_)| (__| (_) \__ | (4̲) |"
-tput cup 12 57; echo " \____||_|\___/\___|\___/|___/\___/"
+tput cup 8 $LOGOCOL;  echo "  ____  _"
+tput cup 9 $LOGOCOL;  echo " / ___|(_) ___  ___  ___  ___  ___"
+tput cup 10 $LOGOCOL; echo "| |  _ | |/ _ \/ __|/ _ \/ __|/ _ \ "
+tput cup 11 $LOGOCOL; echo "| |_| || | (_)| (__| (_) \__ | (4̲) |"
+tput cup 12 $LOGOCOL; echo " \____||_|\___/\___|\___/|___/\___/"
 }
 
 function short {
@@ -62,6 +64,7 @@ tput cup 2 4; tput setaf $LOGO; echo "Copyright © H. Rogers $COPYRIGHT, v$PROGV
 }
 
 function playing {
+local LOGO_SHIFT=3
 clear; tput cup 0 0;
 tput setaf $DRAWLINES; echo -e "┌───────────────────────────────────────────────────────────────────────────────────────────────────┐
 │                                                                                                   │

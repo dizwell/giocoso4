@@ -549,7 +549,7 @@ if [[ $DIRECT_PLAY -eq  0 ]]; then
     tput cup $(( 6 + $counter + $lastline_reached )) 4; echo -en "${performers[$i]}"
   done
 
-  erase_logo
+  erase_logo playing
   sixel_graphics
 
   TERMTITLE="$displaycomp - $displaywork - $THISDISTINGUISHED_ARTIST"; TERMTITLE=${TERMTITLE:0:99}			# Usually not needed, but put a limit on composer+composition name for display purposes,  in case the terminal doesn't truncate it itself
