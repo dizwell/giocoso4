@@ -516,7 +516,7 @@ $SEDPROG -i "s/#/'/g" "$CONFDIR/txt/giocoso-tracklist.txt"
 load_cuesheet "$PWD"                                                  		# The titles and start times of a SuperFLAC's tracks, if that is what this is
 if [[ $DIRECT_PLAY -eq  0 ]]; then 
   source "$CONFDIR/bin/gioart.sh" "$displaycomp" "$displaywork"				# Create a displayable piece of album art+caption
-  WORKNAMELength=${#FULLWORKNAME}; WORKNAMELines=$(( (WORKNAMELength + 45) / 45 ))	# Some maths to work out how many lines something takes, assuming a display width of 45 characters.
+  WORKNAMELength=${#FULLWORKNAME}; WORKNAMELines=$(( (WORKNAMELength + 47) / 47 ))	# Some maths to work out how many lines something takes, assuming a display width of 47 characters.
   tput cup  5 4; echo -en "                                              "
   tput cup 18 4; echo -en "                                              "
   tput cup 19 4; echo -en "                                              "
@@ -525,7 +525,7 @@ if [[ $DIRECT_PLAY -eq  0 ]]; then
   tput cup 22 4; echo -en "                                              "
   tput cup 23 4; echo -en "                                              "
      
-  tput cup 5 4; tput setaf "$MAINTEXT"; if [[ ${#displaycomp} -gt 45 ]]; then fit_text "$displaycomp" 45; else echo -en "$displaycomp$displayapostrophe"; fi   # Long (mis-tagged) names are trimmed to fit
+  tput cup 5 4; tput setaf "$MAINTEXT"; if [[ ${#displaycomp} -gt 47 ]]; then fit_text "$displaycomp" 47; else echo -en "$displaycomp$displayapostrophe"; fi   # Long (mis-tagged) names are trimmed to fit
   tput cup 17 0; tput setaf "$DRAWLINES"; echo -en "├─────────────────────────────────────────────────────┤"
   tput cup 18 4; tput setaf "$MAINTEXT"; echo -en "Days since last play (r:c): "; tput setaf "$INFOTEXT"; echo -en "$LASTPLAYED:$LASTCOMPOSERPLAYED"
   tput cup 19 4; tput setaf "$MAINTEXT"; echo -en "Recording Year: "; tput setaf "$INFOTEXT"; echo -en "$displaydate"
@@ -534,7 +534,7 @@ if [[ $DIRECT_PLAY -eq  0 ]]; then
   tput cup 22 4; tput setaf "$MAINTEXT"; echo -en "Previous plays: "; tput setaf "$INFOTEXT"; echo -en "$PREVIOUSPLAYS"
   tput cup 23 4; tput setaf "$MAINTEXT"; echo -en "ReplayGain Applied: "; tput setaf "$INFOTEXT"; echo -en "$DISPLAYRPG"
 
-  readarray -t composition < <(echo "$FULLWORKNAME" | LC_ALL="$UTF8LOCALE" fmt -w 45)
+  readarray -t composition < <(echo "$FULLWORKNAME" | LC_ALL="$UTF8LOCALE" fmt -w 47)
   counter=0
   for i in "${!composition[@]}"; do
     ((counter++))
@@ -542,7 +542,7 @@ if [[ $DIRECT_PLAY -eq  0 ]]; then
     lastline_reached=$counter
   done
 
-  readarray -t performers < <(echo "$displaycomment" | LC_ALL="$UTF8LOCALE" fmt -w 45)
+  readarray -t performers < <(echo "$displaycomment" | LC_ALL="$UTF8LOCALE" fmt -w 47)
   CUE_ROW=$(( 6 + lastline_reached ))      # The blank line above the performers: where show_track_title puts the title of the track being played
   counter=0
   for i in "${!performers[@]}"; do
