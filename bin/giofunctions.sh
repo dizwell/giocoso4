@@ -119,5 +119,5 @@ done
 if [[ $track -eq $CUE_SHOWING ]]; then return; fi
 CUE_SHOWING=$track
 tput cup "$CUE_ROW" 4; tput sgr0; printf '%45s' ''
-tput cup "$CUE_ROW" 4; tput setaf "$INFOTEXT"; fit_text "${CUE_TITLES[$track]}" 45
+tput cup "$CUE_ROW" 4; tput setaf "$INFOTEXT"; echo -en "\033[1m"; fit_text "${CUE_TITLES[$track]}" 45; tput sgr0     # In bold, as the recording's name is
 }
