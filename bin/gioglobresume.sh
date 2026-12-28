@@ -137,6 +137,12 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
     filename=$(gbasename "$f")
     albumdir=$(gdirname "$(pwd)"/"$f")
     echo "file #$(pwd)/$filename#" >> "$CONFDIR/txt/giocoso-tracklist.txt"
+    # Say how long each FLAC is, so that ffmpeg can jump straight to the resume point. Without this, it can only get there by reading
+    # everything that comes before it: 4 seconds or more for a resume 2 hours in. A FLAC of unknown length is left without it, and resumes the slow way
+    { read -r FLACSAMPLES; read -r FLACRATE; } < <($METAFLAC --show-total-samples --show-sample-rate "$f" 2>/dev/null)
+    if [[ $FLACSAMPLES =~ ^[1-9][0-9]*$ && $FLACRATE =~ ^[1-9][0-9]*$ ]]; then
+      LC_ALL=C awk -v s="$FLACSAMPLES" -v r="$FLACRATE" 'BEGIN { printf "duration %.6f\n", s/r }' >> "$CONFDIR/txt/giocoso-tracklist.txt"
+    fi
   done
 
   # Determine whether the selected recording has been played before and, if so, how many times.
