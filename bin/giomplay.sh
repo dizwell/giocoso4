@@ -14,7 +14,7 @@ MAXLOOPS=0; PLAYS=1
 source "$CONFDIR/bin/giodefsrch.sh"
 
 MAXLOOPS=$(cat "$CONFDIR/txt/searchfilter.txt" | wc -l)
-SELECTIONS=$MAXLOOPS
+LINESELECTIONS=$MAXLOOPS                                   # Not SELECTIONS: that is the configured plays-per-cycle, needed intact by the next play (G73)
 
 if [[ $MAXLOOPS -eq 0 ]]; then
   tput cup 13 4; tput setaf "$ALERT"; echo -en "Nothing selected to play!"
