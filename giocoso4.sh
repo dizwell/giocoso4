@@ -339,7 +339,6 @@ fi
 displaydate=$($METAFLAC $UTFCHARS --show-tag=Year "$f" 2>/dev/null | $SEDPROG s/.*=//g); if [[ -z $displaydate ]]; then displaydate=$($METAFLAC $UTFCHARS --show-tag=Date "$f" 2>/dev/null | $SEDPROG s/.*=//g); fi
 displaygenre=$($METAFLAC $UTFCHARS --show-tag=Genre "$f" 2>/dev/null | $SEDPROG s/.*=//g)
 displaycomment=$($METAFLAC $UTFCHARS --show-tag=Comment "$f" 2>/dev/null | $SEDPROG s/.*=//g); THISCOMMENT="$displaycomment"
-if [[ ${#displaycomment} -gt 330 ]]; then displaycomment="${displaycomment::330}…"; fi
 displaycomp=$($METAFLAC $UTFCHARS --show-tag=Artist "$f" 2>/dev/null | $SEDPROG s/.*=//g); THISARTIST="$displaycomp"
 displaywork=$($METAFLAC $UTFCHARS --show-tag=Album "$f" 2>/dev/null | $SEDPROG s/.*=//g); THISALBUM="$displaywork"
 THISDISTINGUISHED_ARTIST=$($METAFLAC $UTFCHARS --show-tag=Performer "$f" 2>/dev/null | $SEDPROG s/.*=//g)
@@ -542,7 +541,7 @@ if [[ $DIRECT_PLAY -eq  0 ]]; then
     lastline_reached=$counter
   done
 
-  readarray -t performers < <(echo "$displaycomment" | LC_ALL="$UTF8LOCALE" fmt -w 47)
+  wrap_performers "$displaycomment" 47 $(( 10 - lastline_reached ))
   CUE_ROW=$(( 6 + lastline_reached ))      # The blank line above the performers: where show_track_title puts the title of the track being played
   counter=0
   for i in "${!performers[@]}"; do
@@ -588,7 +587,7 @@ else    # True for remote control (minig)
     lastline_reached=$counter
   done
 
-  readarray -t performers < <(echo "$displaycomment" | LC_ALL="$UTF8LOCALE" fmt -w 45)
+  wrap_performers "$displaycomment" 45 $(( 10 - lastline_reached ))
   counter=0
   for i in "${!performers[@]}"; do
     ((counter++))

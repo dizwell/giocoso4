@@ -123,3 +123,34 @@ tput cup "$CUE_ROW" 4; tput setaf "$INFOTEXT"; echo -en "\033[1m"               
 if [[ -n ${CUE_TITLES[$track]} ]]; then printf '♪ '; fit_text "${CUE_TITLES[$track]}" 45; fi
 tput sgr0
 }
+
+# wrap_performers TEXT WIDTH ROWS: wraps TEXT into lines of up to WIDTH characters, in the caller's performers array. If that takes
+# more than ROWS lines, the text is cut after the last whole performer that fits, and an ellipsis added: that is, at the last comma,
+# not counting any in brackets. If the last two lines have no such comma, it is cut after the last whole word instead.
+function wrap_performers {
+local text line rows=$3 i depth=0 cut=-1 pos=0
+performers=()
+if [[ $rows -lt 1 ]]; then return; fi
+readarray -t performers < <(echo "$1" | LC_ALL="$UTF8LOCALE" fmt -w "$2")
+if [[ ${#performers[@]} -le $rows ]]; then return; fi
+performers=("${performers[@]:0:$rows}")
+printf -v text '%s ' "${performers[@]}"
+for ((i=0; i<${#text}; i++)); do
+  case ${text:$i:1} in
+    "(" ) depth=$((depth+1));;
+    ")" ) if [[ $depth -gt 0 ]]; then depth=$((depth-1)); fi;;
+    "," ) if [[ $depth -eq 0 ]]; then cut=$i; fi;;
+  esac
+done
+for i in "${!performers[@]}"; do                                             # Which line is the cut on? Lines after it go, and that one is shortened
+  line="${performers[$i]}"
+  if [[ $i -ge $((rows-2)) && $cut -ge $pos && $cut -lt $((pos + ${#line})) ]]; then
+    performers=("${performers[@]:0:$i}" "${line:0:$((cut-pos))}…")
+    return
+  fi
+  pos=$((pos + ${#line} + 1))
+done
+line="${performers[rows-1]}"
+if [[ ${#line} -ge $2 && $line == *" "* ]]; then line="${line% *}"; fi          # No room for an ellipsis: drop a word
+performers[rows-1]="${line%[,;:.]}…"
+}
