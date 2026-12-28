@@ -181,7 +181,7 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
     tput cup 23 4; echo -en "                                              "
 
     tput cup 5 4; tput setaf "$MAINTEXT"; echo -en "$displaycomp$displayapostrophe"
-    tput cup 17 0; tput setaf "$DRAWLINES"; echo -en "├───────────────────────────────────────────────────┤"
+    tput cup 17 0; tput setaf "$DRAWLINES"; echo -en "├─────────────────────────────────────────────────────┤"
     tput cup 18 4; tput setaf "$MAINTEXT"; echo -en "Days since last play (r:c): "; tput setaf "$INFOTEXT"; echo -en "$LASTPLAYED:$LASTCOMPOSERPLAYED"
     tput cup 19 4; tput setaf "$MAINTEXT"; echo -en "Recording Year: "; tput setaf "$INFOTEXT"; echo -en "$displaydate"
     tput cup 20 4; tput setaf "$MAINTEXT"; echo -en "Genre: "; tput setaf "$INFOTEXT"; echo -en "$displaygenre"
@@ -206,7 +206,7 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
     done
 
     erase_logo
-    tput cup 5 58; "$SIXEL" "$CONFDIR/art/albumart.jpg" 2>/dev/null
+    tput cup 5 59; "$SIXEL" "$CONFDIR/art/albumart.jpg" 2>/dev/null
 
     TERMTITLE="$displaycomp - $displaywork - $THISDISTINGUISHED_ARTIST"; TERMTITLE=${TERMTITLE:0:99}      # Usually not needed, but put a limit on composer+composition name for display purposes,  in case the terminal doesn't truncate it itself
     echo -en "\033]0; Now playing: $TERMTITLE \007\c"                                                     # Setting terminal's titlebar
