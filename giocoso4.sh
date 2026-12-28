@@ -182,7 +182,7 @@ fi
 
 function sixel_graphics {
 if [[ $DIRECT_PLAY -eq 0 ]]; then 
-  tput cup 5 57
+  tput cup 5 58
   "$SIXEL" "$CONFDIR/art/albumart.jpg" 2>/dev/null										        # Display in-terminal as-is
 fi
 }
@@ -526,7 +526,7 @@ if [[ $DIRECT_PLAY -eq  0 ]]; then
   tput cup 23 4; echo -en "                                              "
      
   tput cup 5 4; tput setaf "$MAINTEXT"; if [[ ${#displaycomp} -gt 45 ]]; then fit_text "$displaycomp" 45; else echo -en "$displaycomp$displayapostrophe"; fi   # Long (mis-tagged) names are trimmed to fit
-  tput cup 17 0; tput setaf "$DRAWLINES"; echo -en "├─────────────────────────────────────────────────┤"
+  tput cup 17 0; tput setaf "$DRAWLINES"; echo -en "├───────────────────────────────────────────────────┤"
   tput cup 18 4; tput setaf "$MAINTEXT"; echo -en "Days since last play (r:c): "; tput setaf "$INFOTEXT"; echo -en "$LASTPLAYED:$LASTCOMPOSERPLAYED"
   tput cup 19 4; tput setaf "$MAINTEXT"; echo -en "Recording Year: "; tput setaf "$INFOTEXT"; echo -en "$displaydate"
   tput cup 20 4; tput setaf "$MAINTEXT"; echo -en "Genre: "; tput setaf "$INFOTEXT"; echo -en "$displaygenre"

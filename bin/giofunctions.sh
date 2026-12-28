@@ -34,7 +34,7 @@ echo $(printf %.$2f $(echo "scale=$2;(((10^$2)*$1)+0.5)/(10^$2)" | bc 2>/dev/nul
 function erase_logo {
 local i                                              # Loop counter only: don't disturb a caller's own i
 for i in {0..15}; do
-  tput cup $((8 + i)) 52
+  tput cup $((8 + i)) 53
   printf '%44s' ' '
 done
 }
