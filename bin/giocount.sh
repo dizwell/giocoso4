@@ -13,6 +13,7 @@ rm -f "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/rep
 STARTEDPLAYING=$($DATEPROG +'%H:%M:%S')             # Invariant 'now' in hh:mm:ss format, indicating when this play started
 PID=$(pgrep -f "$FFNAME -stats_period 1")            # Process ID of the playing session
 unset ENDING_TIME
+LEADIN=0; [[ $AF_FILTER == adelay=2000* ]] && LEADIN=2   # Seconds of silence ffmpeg plays before the music starts, which its position includes
 OPENER=xdg-open; [[ $OSFAMILY == *MACOS* ]] && OPENER=open
 
 ORIG_STTY=$(stty -g)
@@ -145,6 +146,9 @@ while [[ -f $CONFDIR/txt/nowplaying.txt ]]; do
     fi
     tput cup 2 57; tput setaf $MAINTEXT; echo -n "Played:     "; tput setaf $INFOTEXT; echo -n "${POSITION_IN_STREAM:0:8}"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$DURATION_IN_HOURS"
     tput cup 3 57; tput setaf $MAINTEXT; echo -n "Ending at:  "; tput setaf $INFOTEXT; echo -n "$ENDING_TIME"
+    if [[ $POSITION_IN_STREAM_IN_SECS -gt 0 || $CUE_SHOWING -lt 0 ]]; then              # A 0 part-way through is only ffmpeg not saying: leave the title alone
+      show_track_title $(( ${PLAY_OFFSET:-0} + POSITION_IN_STREAM_IN_SECS - LEADIN ))   # PLAY_OFFSET is where in the recording a resumed play started
+    fi
     tput cup 3 77; tput setaf 0
   else                                                  # minig: the playing time, in the line above its play details
     tput cup 17 4; tput setaf $MAINTEXT; echo -n "Played: "; tput setaf $INFOTEXT; echo -n "${POSITION_IN_STREAM:0:8}"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$DURATION_IN_HOURS"
