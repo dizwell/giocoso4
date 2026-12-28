@@ -193,7 +193,7 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
     counter=0
     for i in "${!composition[@]}"; do
       ((counter++))
-      tput cup $((5 + counter)) 4; tput setaf $INFOTEXT; echo -en "\033[1m\e[3m${composition[$i]}\e[0m\033[0m"
+      tput cup $((5 + counter)) 4; tput setaf $INFOTEXT; echo -en "\033[1m${composition[$i]}\033[0m"
       lastline_reached=$counter
     done
 

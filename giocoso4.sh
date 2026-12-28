@@ -538,7 +538,7 @@ if [[ $DIRECT_PLAY -eq  0 ]]; then
   counter=0
   for i in "${!composition[@]}"; do
     ((counter++))
-    tput cup $((5 + counter )) 4; tput setaf $INFOTEXT; echo -en "\033[1m\e[3m${composition[$i]}\e[0m\033[0m"; tput sgr0;
+    tput cup $((5 + counter )) 4; tput setaf $INFOTEXT; echo -en "\033[1m${composition[$i]}\033[0m"; tput sgr0;
     lastline_reached=$counter
   done
 
@@ -584,7 +584,7 @@ else    # True for remote control (minig)
   counter=0
   for i in "${!composition[@]}"; do
     ((counter++))
-    tput cup $((5 + counter )) 4; tput setaf $INFOTEXT; echo -en "\033[1m\e[3m${composition[$i]}\e[0m\033[0m"; tput sgr0;
+    tput cup $((5 + counter )) 4; tput setaf $INFOTEXT; echo -en "\033[1m${composition[$i]}\033[0m"; tput sgr0;
     lastline_reached=$counter
   done
 
