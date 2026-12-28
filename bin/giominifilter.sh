@@ -84,6 +84,9 @@ if [[ $CANCELLED -eq 0 ]]; then
   if [[ ! $GENRESQL == 1=1 ]]; then SQLSTMT="$SQLSTMT and $GENRESQL"; fi
   if [[ ! $UNPLAYEDWORKSQL == 1=1 ]]; then SQLSTMT="$SQLSTMT and $UNPLAYEDWORKSQL"; fi
 
+  # G72: nothing added to the "where", so the form didn't ask for anything: do a default play instead, just as P does
+  if [[ $SQLSTMT == *" where 1=1" ]]; then FILTEREMPTY=1; rm -f "$CONFDIR/tmp/musicfilter.txt" 2>/dev/null; return; fi
+
   SQLSTMT="$SQLSTMT $ORDERSTMT"
   SQLSTMT="${SQLSTMT/where and/where}"        # Needed to deal with syntactical difficulties when partial combinations of filters are supplied
   SQLSTMT="${SQLSTMT/where  and/where}"       # Needed to deal with syntactical difficulties when partial combinations of filters are supplied
@@ -177,9 +180,13 @@ if [[ $LOSTTERMINAL -eq 1 ]]; then exit_program; fi       # The connection went 
 
 # Executable code starts here
 # ================================================================================
-unset SQLSTMT
+unset SQLSTMT; FILTEREMPTY=0
 prompt_filter
-if [[ $CANCELLED -eq  0 ]]; then play_filter; fi
+if [[ $FILTEREMPTY -eq 1 ]]; then
+  source "$CONFDIR/bin/giomplay.sh"
+elif [[ $CANCELLED -eq  0 ]]; then
+  play_filter
+fi
 
 # Reset terminal titlebar
 if [[ $(uname -a) == *"Darwin"* ]]; then 

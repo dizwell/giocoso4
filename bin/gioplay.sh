@@ -69,6 +69,7 @@ LINENUM=1; PLAYS=1; DIRECT_PLAY=0; LINESELECTIONS=0; RECORDPLAY=0; tput civis
 source "$CONFDIR/bin/giofilter.sh"                               # Invokes the user-input screen for selections to be made
 
 if [[ $FILTERCANCELLED -eq 1 ]]; then return; fi
+if [[ $FILTEREMPTY -eq 1 ]]; then play_default; return; fi     # The form asked for nothing in particular: play as Option 1 does (G72)
 LINESELECTIONS=$(cat "$CONFDIR/txt/searchfilter.txt" | wc -l)
 if [[ $LINESELECTIONS -eq 0 ]]; then
   dialog --stdout --backtitle "Giocoso Music Search Failure" --title " No Matching Results " --msgbox "\nNo music can be found to match the selection criteria specified by your choice of filters. \n\nMaybe relax or re-think your various selection filters before trying again." 10 80

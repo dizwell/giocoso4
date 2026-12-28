@@ -242,6 +242,10 @@ else
   if [[ ! $DURSTMT == 1=1 ]]; then SQLSTMT="$SQLSTMT and $DURSTMT"; fi
 fi
 
+# G72: if nothing has been added to the "where", the form didn't ask for anything (whether left blank or filled in with only an N,
+# a lone ± or something meaningless). The caller then does a default play: there's no query to run, nor one worth storing
+if [[ $SQLSTMT == *" where" ]]; then FILTEREMPTY=1; return; fi
+
 SQLSTMT="$SQLSTMT order by rand();"
 SQLSTMT="${SQLSTMT/where and/where}"        # Needed to deal with syntactical difficulties when partial combinations of filters are supplied
 SQLSTMT="${SQLSTMT/where  and/where}"       # Needed to deal with syntactical difficulties when partial combinations of filters are supplied
@@ -351,7 +355,7 @@ while true; do
   break
 done
 
-FILTERCANCELLED=0
+FILTERCANCELLED=0; FILTEREMPTY=0; VALIDDIRS=""
 if [[ $DIALOGSTATUS -eq 1 || $DIALOGSTATUS -eq 255 ]]; then
   FILTERCANCELLED=1	# Status 1 means they took the 'Cancel' option; 255 is they pressed 'ESC'. Tell the caller to return to the main menu without playing anything
 else
