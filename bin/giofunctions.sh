@@ -32,13 +32,13 @@ echo $(printf %.$2f $(echo "scale=$2;(((10^$2)*$1)+0.5)/(10^$2)" | bc 2>/dev/nul
 }
 
 function erase_logo {
-# Wipes the logo from the right-hand panel: from column 55 on a menu screen, or 58 (erase_logo playing) on the playing screen,
+# Wipes the logo from the right-hand panel: from column 55 on a menu screen, or 59 (erase_logo playing) on the playing screen,
 # so as not to touch either screen's dividing line or right-hand border
 local i                                              # Loop counter only: don't disturb a caller's own i
-local FROMCOL=55; if [[ $1 == playing ]]; then FROMCOL=58; fi
+local FROMCOL=55 WIDTH=44; if [[ $1 == playing ]]; then FROMCOL=59; WIDTH=41; fi
 for i in {0..15}; do
   tput cup $((8 + i)) $FROMCOL
-  printf '%42s' ' '
+  printf '%*s' $WIDTH ' '
 done
 }
 
@@ -121,9 +121,9 @@ for i in "${!CUE_STARTS[@]}"; do
 done
 if [[ $track -eq $CUE_SHOWING ]]; then return; fi
 CUE_SHOWING=$track
-tput cup "$CUE_ROW" 4; tput sgr0; printf '%50s' ''
+tput cup "$CUE_ROW" 4; tput sgr0; printf '%51s' ''
 tput cup "$CUE_ROW" 4; tput setaf "$INFOTEXT"; echo -en "\033[1m"                           # In bold, as the recording's name is: the note tells them apart
-if [[ -n ${CUE_TITLES[$track]} ]]; then printf '♪ '; fit_text "${CUE_TITLES[$track]}" 48; fi
+if [[ -n ${CUE_TITLES[$track]} ]]; then printf '♪ '; fit_text "${CUE_TITLES[$track]}" 49; fi
 tput sgr0
 }
 
