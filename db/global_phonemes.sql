@@ -9991,6 +9991,7 @@ INSERT IGNORE INTO `global_phonemes` VALUES
 ('The Starlight Express',NULL,NULL),
 ('The Starre Anthem',NULL,'The Star Anthem'),
 ('The Stars of the Day',NULL,NULL),
+('The Stoned Guest',NULL,NULL),
 ('The Story of a Flemish Farm',NULL,NULL),
 ('The Sun Danced',NULL,NULL),
 ('The Sun shines on Our Motherland',NULL,NULL),
