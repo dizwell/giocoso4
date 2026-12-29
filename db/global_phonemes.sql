@@ -9606,6 +9606,7 @@ INSERT IGNORE INTO `global_phonemes` VALUES
 ('Telegrams',NULL,NULL),
 ('Telemarkin',NULL,NULL),
 ('Tema \"Sacher\"',NULL,NULL),
+('Tema con variazioni','Alice',NULL),
 ('Tempi',NULL,NULL),
 ('Tempo variabile',NULL,NULL),
 ('Temporal Variations',NULL,NULL),
