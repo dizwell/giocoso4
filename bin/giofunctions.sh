@@ -91,12 +91,13 @@ printf '%s…' "$cut"
 }
 
 # load_track_titles FOLDER: loads the start time (in seconds) and title of each track in FOLDER into CUE_STARTS and CUE_TITLES. If
-# there is one FLAC, they come from its embedded cuesheet. If there are several, each is a track: its title is its TITLE tag, and
-# it starts when those before it (in the order they are played) have finished. Otherwise, or if any FLAC doesn't say how long it
-# is, both are left empty, which means "no track titles to show". The remote control (minig) has no room for one, so never loads any.
+# there is one FLAC, they come from its embedded cuesheet or, if it has none, its TITLE tag, unless that only repeats the recording's
+# name. If there are several, each is a track: its title is its TITLE tag, and it starts when those before it (in the order they are
+# played) have finished. Otherwise, or if any of several doesn't say how long it is, both are left empty, which means "no track
+# titles to show". The remote control (minig) has no room for one, so never loads any.
 function load_track_titles {
 local -a flacs=("$1"/*.flac)
-local f start title samples rate elapsed=0
+local f start title album name samples rate elapsed=0
 CUE_STARTS=(); CUE_TITLES=(); CUE_SHOWING=-1
 if [[ $DIRECT_PLAY -eq 1 || ! -f ${flacs[0]} ]]; then return; fi
 if [[ ${#flacs[@]} -gt 1 ]]; then
@@ -117,6 +118,12 @@ done < <($METAFLAC $UTFCHARS --show-tag=CUESHEET "${flacs[0]}" 2>/dev/null | LC_
   $1 == "TRACK" { intrack = 1; title = ""; next }                                  # Anything before the first TRACK describes the whole recording
   intrack && $1 == "TITLE" { title = $0; sub(/^ *TITLE +/, "", title); sub(/^"/, "", title); sub(/" *$/, "", title); next }
   intrack && $1 == "INDEX" && $2 == "01" { split($3, t, ":"); print t[1] * 60 + t[2] "\t" title }')
+if [[ ${#CUE_STARTS[@]} -gt 0 ]]; then return; fi
+IFS= read -r title < <($METAFLAC $UTFCHARS --show-tag=TITLE "${flacs[0]}" 2>/dev/null); title="${title#*=}"; title="${title//[$'\t\r']/}"
+IFS= read -r album < <($METAFLAC $UTFCHARS --show-tag=ALBUM "${flacs[0]}" 2>/dev/null); album="${album#*=}"; name="${album%(*}"
+name="${name%"${name##*[! ]}"}"                                              # The recording's name: ALBUM without its final bracketed part
+if [[ -z $title || ${title,,} == "${album,,}" || ${title,,} == "${name,,}" ]]; then return; fi
+CUE_STARTS=(0); CUE_TITLES=("$title")
 }
 
 # wrap_title TEXT WIDTH LINES: wraps a track's title, at whole words, into no more than LINES lines of up to WIDTH characters, in the
