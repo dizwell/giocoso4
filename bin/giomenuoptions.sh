@@ -116,7 +116,7 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
     tput cup 13 4;                       echo "6) View all recording notes"
 	tput cup 14 4;                       echo "7) Clear all recording pauses"
 	tput cup 15 4; 						 echo "8) Manage the announcements engine"
-	if [[ -d "$CONFDIR/.git" ]]; then tput cup 16 4;                       echo "9) Manage the default announcements (lossy)"; fi
+	if [[ -d "$CONFDIR/.git" ]]; then tput cup 16 4;                       echo "9) Administer global_phonemes (master list)"; fi
     tput cup 22 4; tput setaf $ALERT;    echo -e "X) Exit the program"
   
     until [[ $option == q ]]; do
