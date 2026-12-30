@@ -3253,7 +3253,7 @@ INSERT IGNORE INTO `global_phonemes` VALUES
 ('Fest- und Gedenksprüche','Anna',NULL),
 ('Festal Dance',NULL,NULL),
 ('Festas das Igrejas',NULL,NULL),
-('Feste Romane',NULL,NULL),
+('Feste Romane','Alice',NULL),
 ('Festgesang - Der Tag erscheint',NULL,NULL),
 ('Festina lente',NULL,'Festina lentay'),
 ('Festival Te Deum',NULL,'Festival Tay Deum'),
