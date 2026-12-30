@@ -6,7 +6,7 @@
 # https://bbritten.com/software/giocoso4
 #
 # Copyright © H. Rogers 2019-2026
-# Version 4.00 - 25th December 2026 ?
+# Version 4.01 - 31st December 2026 ?
 #
 # This program is free software: you can redistribute it and/or modify it under the
 # terms of the GNU General Public License as published by the Free Software Foundation,
@@ -28,6 +28,8 @@
 # 2.00  Second Release                                                 22.07.22 + 4 point releases
 # 3.00  Third Release                                                  22.11.23 + 23 point releases
 # 4.00  Fourth Release - initial release                               25.12.26
+# 4.01  Track titles shown while a SuperFLAC plays; new layout for the
+#       playing screen; faster resumes; assorted bug-fixes             31.12.26
 # 
 # ==============================================================================================================
 DIRECT_PLAY=0 FOLDERPLAY=0 COUNTFLAC=0 PLAYS=1 SEARCHCOUNT=0 CONFDIR="$HOME/.local/share/giocoso4"

@@ -16,7 +16,7 @@
 clear() { printf '\033[H\033[2J'; }
 reset() { printf '\033c'; }
 
-PROGVERSION=4.00 COPYRIGHT="2019-2026"
+PROGVERSION=4.01 COPYRIGHT="2019-2026"
 clear; USERNAME=$(whoami); ERRORCOUNT=0  YPOS=6
 GIORELEASE=""    GIODISTRO=""
 NEWCONF="$HOME/.local/share/giocoso4"

@@ -6,7 +6,7 @@
 INSTALLDIR="$(command -v giocoso4.sh)"
 
 if [[ ! $($SEDPROG -n '9p' "$INSTALLDIR" 2>/dev/null | $GREPPROG -o '?') ]]; then 
-  PROGBETA="no"; PROGVERSION="4.00"
+  PROGBETA="no"; PROGVERSION="4.01"
 else 
   PROGBETA="yes"
   # A beta install adds the date (UTC, as YYMMDD) of the GitHub commit it holds, so two beta installs can be told apart: a git clone
@@ -16,7 +16,7 @@ else
   else
     BETADATE=$($GREPPROG -m1 '^INSTDATE=' "$CONFDIR/txt/installedversion.txt" 2>/dev/null | $SEDPROG 's/^INSTDATE="..\(..\)-\(..\)-\(..\).*/\1\2\3/')
   fi
-  if [[ $BETADATE =~ ^[0-9]{6}$ ]]; then PROGVERSION="4.00-$BETADATE"; else PROGVERSION="4.00-beta"; fi
+  if [[ $BETADATE =~ ^[0-9]{6}$ ]]; then PROGVERSION="4.01-$BETADATE"; else PROGVERSION="4.01-beta"; fi
 fi
 
 if [[ $PROGBETA == "yes" ]]; then 
