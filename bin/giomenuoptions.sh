@@ -116,7 +116,7 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
     tput cup 13 4;                       echo "6) View all recording notes"
 	tput cup 14 4;                       echo "7) Clear all recording pauses"
 	tput cup 15 4; 						 echo "8) Manage the announcements engine"
-	if [[ $(whoami) == "hjr" ]]; then tput cup 16 4;                       echo "9) Manage the default announcements (lossy)"; fi
+	if [[ -d "$CONFDIR/.git" ]]; then tput cup 16 4;                       echo "9) Manage the default announcements (lossy)"; fi
     tput cup 22 4; tput setaf $ALERT;    echo -e "X) Exit the program"
   
     until [[ $option == q ]]; do
@@ -144,7 +144,7 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
           fi
           { MENUNEXT=database; break; };;
 	  8 ) source "$CONFDIR/bin/giophoneme.sh" user; { MENUNEXT=database; break; };;
-  	  9 ) if [[ $(whoami) == "hjr" ]]; then source "$CONFDIR/bin/giophoneme.sh" global; { MENUNEXT=database; break; }; fi;;
+  	  9 ) if [[ -d "$CONFDIR/.git" ]]; then source "$CONFDIR/bin/giophoneme.sh" global; { MENUNEXT=database; break; }; fi;;
       P|p ) clear; { MENUNEXT=play; break; };;
       D|d ) clear; { MENUNEXT=database; break; };;
       R|r ) clear; { MENUNEXT=reports; break; };;
