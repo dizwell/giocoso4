@@ -209,7 +209,7 @@ function jump_to_track {
 local start="${CUE_POINTS[$JUMPTO]}" f i path samples rate quote="'" escaped="'\\''"
 local -a sink env=()
 JUMPED=1
-kill -9 $PID 2>/dev/null; wait $PID 2>/dev/null
+PID=$(pgrep -f "$FFNAME -stats_period 1"); if [[ -n $PID ]]; then kill -9 $PID 2>/dev/null; wait $PID 2>/dev/null; fi     # Looked up afresh: the music may have ended while the list was open
 : > "$CONFDIR/txt/giocoso-tracklist.txt"                                  # The same list, but with each FLAC's length, so that ffmpeg can go straight to the track
 for f in *.flac; do
   path="$PWD/$f"
