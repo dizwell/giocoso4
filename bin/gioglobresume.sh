@@ -172,7 +172,7 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
   else
     $SEDPROG -i "s/'/'\\\''/g" "$CONFDIR/txt/giocoso-tracklist.txt" 2>/dev/null             					# Parse tracklist and replace single quotes with escaped version
     $SEDPROG -i "s/#/'/g" "$CONFDIR/txt/giocoso-tracklist.txt" 2>/dev/null
-    load_cuesheet "$PWD"                                 # The titles and start times of a SuperFLAC's tracks, if that is what this is
+    load_track_titles "$PWD"                             # The titles and start times of the tracks, if there are any to show
     source "$CONFDIR/bin/gioart.sh" "$displaycomp" "$displaywork"							# Create a displayable piece of album art+caption
     WORKNAMELength=${#FULLWORKNAME}; WORKNAMELines=$(( (WORKNAMELength + 51) / 51 ))				# Some maths to work out how many lines something takes, assuming a display width of 51 characters.
     tput cup  5 4; echo -en "                                              "

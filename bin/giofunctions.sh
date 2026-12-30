@@ -90,14 +90,26 @@ cut="${cut%"${cut##*[![:space:][:punct:]]}"}"                               # St
 printf '%s…' "$cut"
 }
 
-# load_cuesheet FOLDER: if FOLDER holds one FLAC and that has an embedded cuesheet, loads each of its tracks' start time (in
-# seconds) and TITLE into CUE_STARTS and CUE_TITLES. Otherwise, both are left empty, which means "no track titles to show".
-# The remote control (minig) has no room for a track title, so never loads any.
-function load_cuesheet {
+# load_track_titles FOLDER: loads the start time (in seconds) and title of each track in FOLDER into CUE_STARTS and CUE_TITLES. If
+# there is one FLAC, they come from its embedded cuesheet. If there are several, each is a track: its title is its TITLE tag, and
+# it starts when those before it (in the order they are played) have finished. Otherwise, or if any FLAC doesn't say how long it
+# is, both are left empty, which means "no track titles to show". The remote control (minig) has no room for one, so never loads any.
+function load_track_titles {
 local -a flacs=("$1"/*.flac)
-local start title
+local f start title samples rate elapsed=0
 CUE_STARTS=(); CUE_TITLES=(); CUE_SHOWING=-1
-if [[ $DIRECT_PLAY -eq 1 || ${#flacs[@]} -ne 1 || ! -f ${flacs[0]} ]]; then return; fi
+if [[ $DIRECT_PLAY -eq 1 || ! -f ${flacs[0]} ]]; then return; fi
+if [[ ${#flacs[@]} -gt 1 ]]; then
+  for f in "${flacs[@]}"; do
+    samples=""; rate=""; title=""
+    { read -r samples; read -r rate; IFS= read -r title; } < <($METAFLAC $UTFCHARS --show-total-samples --show-sample-rate --show-tag=TITLE "$f" 2>/dev/null)
+    if ! [[ $samples =~ ^[1-9][0-9]*$ && $rate =~ ^[1-9][0-9]*$ ]]; then CUE_STARTS=(); CUE_TITLES=(); return; fi
+    title="${title#*=}"; title="${title//[$'\t\r']/}"
+    CUE_STARTS+=("$(( elapsed / 1000000 ))"); CUE_TITLES+=("$title")
+    elapsed=$(( elapsed + samples * 1000000 / rate ))        # In millionths of a second, so that rounding can't build up
+  done
+  return
+fi
 while IFS=$'\t' read -r start title; do
   CUE_STARTS+=("$start"); CUE_TITLES+=("$title")
 done < <($METAFLAC $UTFCHARS --show-tag=CUESHEET "${flacs[0]}" 2>/dev/null | LC_ALL=C awk '
