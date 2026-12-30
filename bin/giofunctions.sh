@@ -190,13 +190,12 @@ local -a tracks=()
 JUMPTO=""
 if [[ $next -ge ${#CUE_STARTS[@]} ]]; then next=$(( ${#CUE_STARTS[@]} - 1 )); fi
 for i in "${!CUE_STARTS[@]}"; do
-  title="${CUE_TITLES[$i]}"; if [[ -z $title ]]; then title="(no title)"; fi
-  printf -v title '%*d. %s' "${#rows}" $(( i + 1 )) "$title"
+  title="${CUE_TITLES[$i]}"; if [[ -z $title ]]; then title="Track $(( i + 1 ))"; fi
   title=$(fit_text "$title" 74)
   while [[ ${#title} -lt 74 ]]; do title+=" "; done                      # All the same length, or dialog would centre the list on the longest
   if [[ $i -eq $next ]]; then tracks+=("$i" "$title" ON); else tracks+=("$i" "$title" OFF); fi
 done
-if [[ $rows -gt 16 ]]; then rows=16; fi
+if [[ $rows -gt 12 ]]; then rows=12; fi
 tput sgr0
 chosen=$(dialog --keep-tite --no-tags --no-hot-list --default-item "$next" --backtitle "Giocoso Track Selection" --title " Jump to Track " \
   --radiolist "\nSelect the track to jump to:" $(( rows + 8 )) 90 "$rows" "${tracks[@]}" 3>&1 1>&2 2>&3)
