@@ -107,11 +107,41 @@ done < <($METAFLAC $UTFCHARS --show-tag=CUESHEET "${flacs[0]}" 2>/dev/null | LC_
   intrack && $1 == "INDEX" && $2 == "01" { split($3, t, ":"); print t[1] * 60 + t[2] "\t" title }')
 }
 
+# wrap_title TEXT WIDTH LINES: wraps a track's title, at whole words, into no more than LINES lines of up to WIDTH characters, in the
+# caller's title_lines array. Anything that still doesn't fit is cut from the last line, which then ends with an ellipsis.
+function wrap_title {
+local text="$1" width="$2" most="$3" line
+title_lines=()
+while [[ ${#text} -gt $width && ${#title_lines[@]} -lt $((most-1)) ]]; do
+  line="${text:0:$((width+1))}"
+  if [[ "$line" == *" "* ]]; then line="${line% *}"; else line="${text:0:$width}"; fi     # A single word wider than the line has to be split
+  text="${text:${#line}}"; text="${text#"${text%%[! ]*}"}"
+  title_lines+=("$line")
+done
+title_lines+=("$(fit_text "$text" "$width")")
+}
+
+# reserve_title_lines ROWS: sets CUE_LINES, the number of lines kept for track titles (3 at most). The performers come first: once they
+# have been wrapped (in the caller's performers array), only what they leave of the ROWS lines they could have used is available. Room
+# is kept for the longest title in the recording, whenever it is due, so that the performers needn't move as the titles change.
+function reserve_title_lines {
+local most=$(( $1 - ${#performers[@]} + 1 )) title
+local -a title_lines
+CUE_LINES=1
+if [[ $most -gt 3 ]]; then most=3; fi
+for title in "${CUE_TITLES[@]}"; do
+  if [[ $CUE_LINES -ge $most ]]; then return; fi
+  wrap_title "$title" 49 "$most"
+  if [[ ${#title_lines[@]} -gt $CUE_LINES ]]; then CUE_LINES=${#title_lines[@]}; fi
+done
+}
+
 # show_track_title SECONDS: shows the TITLE of the track being played that many seconds into the recording, on what is otherwise
-# the blank line between the recording's name and its performers (CUE_ROW, set when those are displayed). Called about once a
-# second during a play, so it only touches the screen when the track changes.
+# the blank line between the recording's name and its performers (CUE_ROW, set when those are displayed), and any further lines
+# kept for it (CUE_LINES). Called about once a second during a play, so it only touches the screen when the track changes.
 function show_track_title {
 local i track=0
+local -a title_lines
 if [[ ${#CUE_STARTS[@]} -eq 0 ]]; then return; fi
 for i in "${!CUE_STARTS[@]}"; do
   if [[ ${CUE_STARTS[$i]} -gt $1 ]]; then break; fi
@@ -119,9 +149,12 @@ for i in "${!CUE_STARTS[@]}"; do
 done
 if [[ $track -eq $CUE_SHOWING ]]; then return; fi
 CUE_SHOWING=$track
-tput cup "$CUE_ROW" 4; tput sgr0; printf '%51s' ''
-tput cup "$CUE_ROW" 4; tput setaf "$INFOTEXT"; echo -en "\033[1m"                           # In bold, as the recording's name is: the note tells them apart
-if [[ -n ${CUE_TITLES[$track]} ]]; then printf '♪ '; fit_text "${CUE_TITLES[$track]}" 49; fi
+tput sgr0; for ((i=0; i<CUE_LINES; i++)); do tput cup $((CUE_ROW + i)) 4; printf '%51s' ''; done
+if [[ -z ${CUE_TITLES[$track]} ]]; then return; fi
+wrap_title "${CUE_TITLES[$track]}" 49 "$CUE_LINES"
+tput setaf "$INFOTEXT"; echo -en "\033[1m"                                                 # In bold, as the recording's name is: the note tells them apart
+tput cup "$CUE_ROW" 4; printf '♪'
+for i in "${!title_lines[@]}"; do tput cup $((CUE_ROW + i)) 6; printf '%s' "${title_lines[$i]}"; done     # Every line starts under the words, not the note
 tput sgr0
 }
 

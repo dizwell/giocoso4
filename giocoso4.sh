@@ -545,7 +545,8 @@ if [[ $DIRECT_PLAY -eq  0 ]]; then
 
   wrap_performers "$displaycomment" 51 $(( 10 - lastline_reached ))
   CUE_ROW=$(( 6 + lastline_reached ))      # The blank line above the performers: where show_track_title puts the title of the track being played
-  counter=0
+  reserve_title_lines $(( 10 - lastline_reached ))
+  counter=$(( CUE_LINES - 1 ))             # The performers start lower if any title needs more than the one line
   for i in "${!performers[@]}"; do
     ((counter++))
     tput cup $(( 6 + $counter + $lastline_reached )) 4; echo -en "${performers[$i]}"
