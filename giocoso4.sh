@@ -287,7 +287,7 @@ fi
 
 function start_playback {
 # This bit does the actual playing of the virtual playlist, adding one second of silence on to the end, to ensure the playback completes properly.
-PLAY_OFFSET=0
+PLAY_OFFSET=0; JUMPED=0
 PLAYSTART_CLOCKTIME=$($DATEPROG +%s)
 printf '%s\n' "$PWD" > "$CONFDIR/txt/nowplaying.txt"     # Marks a play in progress, and records its folder for get_rechash
 if [[ $DIRECT_PLAY -eq 1 ]]; then trap '' SIGHUP; fi    # minig: ffmpeg and gawk inherit this, so a dropped connection doesn't stop the music
@@ -324,7 +324,7 @@ rm -f "$CONFDIR/txt/mgioplay.txt" 2>/dev/null
 echo "" > "$CONFDIR/txt/newplay.txt"
 $MAGICK -size "$ARTSIZE" canvas:transparent PNG32:"$CONFDIR/art/albumart.jpg" 2>/dev/null
   
-if [[ ! -f "$CONFDIR/txt/terminate.txt" && ! -f "$CONFDIR/txt/skip.txt" && $FOLDERPLAY -ne 1 ]]; then   # A direct play is never recorded
+if [[ ! -f "$CONFDIR/txt/terminate.txt" && ! -f "$CONFDIR/txt/skip.txt" && $FOLDERPLAY -ne 1 && $JUMPED -ne 1 ]]; then   # A direct play is never recorded, nor one whose tracks were jumped (J)
   if [[ $PLAY_ELAPSEDTIME -gt 15 ]]; then                                       # If ffmpeg only played for a few seconds, that's not a play worth recording.
     record_play
   fi

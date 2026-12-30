@@ -80,8 +80,8 @@ if ! [[ -z $PID ]]; then
   if [[ -n $NEWPOS ]]; then
     ABSPOS=$(( ${PLAY_OFFSET:-0} + NEWPOS ))
     pause_time_column
-    "${PROCONN[@]}" -e "insert into global_pauses (rechashvalue, current_play_location, paused_at) values ('$RECHASHVALUE', $ABSPOS, now())
-    on duplicate key update current_play_location = $ABSPOS, paused_at = now();
+    "${PROCONN[@]}" -e "insert into global_pauses (rechashvalue, current_play_location, paused_at, jumped) values ('$RECHASHVALUE', $ABSPOS, now(), ${JUMPED:-0})
+    on duplicate key update current_play_location = $ABSPOS, paused_at = now(), jumped = ${JUMPED:-0};
     " >/dev/null 2>&1
 
     # Now kill the play off

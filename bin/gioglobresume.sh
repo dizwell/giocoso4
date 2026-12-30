@@ -63,6 +63,8 @@ if [[ ! -z $RESUMPTION ]]; then
   GRESUMEFROM=$(echo "$RESUMPTION" | awk -F "|" '{print $2}'); GRESUMEFROM=${GRESUMEFROM%%.*}; GRESUMEFROM=$((GRESUMEFROM - ${RGREWIND:-5}))     # A G restart (RGREWIND=0) carries on from exactly where it was
   if [[ $GRESUMEFROM -lt 0 ]]; then GRESUMEFROM=0; fi
   PLAY_OFFSET=$GRESUMEFROM                    # Where in the recording this play starts: needed by handle_pause to store a true position
+  pause_time_column
+  JUMPED=$("${PROCONN[@]}" -N -B -e "select jumped from global_pauses where rechashvalue='$CHOSENRECORD'" 2>/dev/null); [[ $JUMPED == 1 ]] || JUMPED=0     # 1: tracks were jumped (J) before the pause
   glob_compute_duration
   compute_replaygain "$GPLAYDIR"                # The one shared function, reading the resumed recording's own folder
   if [[ ${RGREWIND:-5} -eq 0 ]]; then           # A G restart: no 2-second silent lead-in either, so the music comes straight back
@@ -256,7 +258,10 @@ if [[ $($METAFLAC --show-md5sum "$f" 2>&1 | $GREPPROG -i error | wc -l) -eq 0 ]]
   if [[ ! -f $CONFDIR/txt/terminate.txt && ! -f $CONFDIR/txt/skip.txt ]]; then
     # A resumed play that ends naturally has been heard from its start (before the pause) to its end, so the
     # 15-second test counts the whole listening time: where this resume started, plus the seconds played since.
-    if [[ $(( ${PLAY_OFFSET:-0} + PLAY_ELAPSEDTIME )) -gt 15 ]]; then
+    # One in which tracks were jumped (J), before the pause or since, is over but isn't a play.
+    if [[ $JUMPED -eq 1 ]]; then
+      "${PROCONN[@]}" -e "delete from global_pauses where rechashvalue='$RECHASHVALUE'" >/dev/null 2>&1
+    elif [[ $(( ${PLAY_OFFSET:-0} + PLAY_ELAPSEDTIME )) -gt 15 ]]; then
       record_resumed_play
     fi
   fi

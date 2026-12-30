@@ -11,8 +11,9 @@ rm -f "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/ski
 
 function pause_time_column {
 # Databases created before pauses were timed lack the paused_at column: add it if missing (doing nothing if it's
-# already there), so the remote control can resume the most recently paused recording
-"${PROCONN[@]}" -e "alter table global_pauses add column if not exists paused_at datetime default null" >/dev/null 2>&1
+# already there), so the remote control can resume the most recently paused recording. Likewise the jumped column: 1
+# means that tracks had been jumped before the pause, so the play still mustn't be recorded when it is resumed
+"${PROCONN[@]}" -e "alter table global_pauses add column if not exists paused_at datetime default null, add column if not exists jumped tinyint not null default 0" >/dev/null 2>&1
 }
 
 function gbasename {
@@ -90,40 +91,42 @@ cut="${cut%"${cut##*[![:space:][:punct:]]}"}"                               # St
 printf '%s…' "$cut"
 }
 
-# load_track_titles FOLDER: loads the start time (in seconds) and title of each track in FOLDER into CUE_STARTS and CUE_TITLES. If
+# load_track_titles FOLDER: loads the start time (in seconds) and title of each track in FOLDER into CUE_STARTS and CUE_TITLES (and
+# the exact start time, fractions of a second included, into CUE_POINTS, for J to jump to). If
 # there is one FLAC, they come from its embedded cuesheet or, if it has none, its TITLE tag, unless that only repeats the recording's
 # name. If there are several, each is a track: its title is its TITLE tag, and it starts when those before it (in the order they are
 # played) have finished. Otherwise, or if any of several doesn't say how long it is, both are left empty, which means "no track
 # titles to show". The remote control (minig) has no room for one, so never loads any.
 function load_track_titles {
 local -a flacs=("$1"/*.flac)
-local f start title album name samples rate elapsed=0
-CUE_STARTS=(); CUE_TITLES=(); CUE_SHOWING=-1
+local f start point title album name samples rate elapsed=0
+CUE_STARTS=(); CUE_POINTS=(); CUE_TITLES=(); CUE_SHOWING=-1
 if [[ $DIRECT_PLAY -eq 1 || ! -f ${flacs[0]} ]]; then return; fi
 if [[ ${#flacs[@]} -gt 1 ]]; then
   for f in "${flacs[@]}"; do
     samples=""; rate=""; title=""
     { read -r samples; read -r rate; IFS= read -r title; } < <($METAFLAC $UTFCHARS --show-total-samples --show-sample-rate --show-tag=TITLE "$f" 2>/dev/null)
-    if ! [[ $samples =~ ^[1-9][0-9]*$ && $rate =~ ^[1-9][0-9]*$ ]]; then CUE_STARTS=(); CUE_TITLES=(); return; fi
+    if ! [[ $samples =~ ^[1-9][0-9]*$ && $rate =~ ^[1-9][0-9]*$ ]]; then CUE_STARTS=(); CUE_POINTS=(); CUE_TITLES=(); return; fi
     title="${title#*=}"; title="${title//[$'\t\r']/}"
-    CUE_STARTS+=("$(( elapsed / 1000000 ))"); CUE_TITLES+=("$title")
+    printf -v point '%d.%06d' $(( elapsed / 1000000 )) $(( elapsed % 1000000 ))
+    CUE_STARTS+=("${point%.*}"); CUE_POINTS+=("$point"); CUE_TITLES+=("$title")
     elapsed=$(( elapsed + samples * 1000000 / rate ))        # In millionths of a second, so that rounding can't build up
   done
   return
 fi
-while IFS=$'\t' read -r start title; do
-  CUE_STARTS+=("$start"); CUE_TITLES+=("$title")
+while IFS=$'\t' read -r point title; do
+  CUE_STARTS+=("${point%.*}"); CUE_POINTS+=("$point"); CUE_TITLES+=("$title")
 done < <($METAFLAC $UTFCHARS --show-tag=CUESHEET "${flacs[0]}" 2>/dev/null | LC_ALL=C awk '
   { gsub(/[\r\t]/, "") }
   $1 == "TRACK" { intrack = 1; title = ""; next }                                  # Anything before the first TRACK describes the whole recording
   intrack && $1 == "TITLE" { title = $0; sub(/^ *TITLE +/, "", title); sub(/^"/, "", title); sub(/" *$/, "", title); next }
-  intrack && $1 == "INDEX" && $2 == "01" { split($3, t, ":"); print t[1] * 60 + t[2] "\t" title }')
+  intrack && $1 == "INDEX" && $2 == "01" { split($3, t, ":"); printf "%d.%06d\t%s\n", t[1] * 60 + t[2], t[3] * 1000000 / 75, title }')
 if [[ ${#CUE_STARTS[@]} -gt 0 ]]; then return; fi
 IFS= read -r title < <($METAFLAC $UTFCHARS --show-tag=TITLE "${flacs[0]}" 2>/dev/null); title="${title#*=}"; title="${title//[$'\t\r']/}"
 IFS= read -r album < <($METAFLAC $UTFCHARS --show-tag=ALBUM "${flacs[0]}" 2>/dev/null); album="${album#*=}"; name="${album%(*}"
 name="${name%"${name##*[! ]}"}"                                              # The recording's name: ALBUM without its final bracketed part
 if [[ -z $title || ${title,,} == "${album,,}" || ${title,,} == "${name,,}" ]]; then return; fi
-CUE_STARTS=(0); CUE_TITLES=("$title")
+CUE_STARTS=(0); CUE_POINTS=(0); CUE_TITLES=("$title")
 }
 
 # wrap_title TEXT WIDTH LINES: wraps a track's title, at whole words, into no more than LINES lines of up to WIDTH characters, in the
@@ -175,6 +178,71 @@ tput setaf "$INFOTEXT"; echo -en "\033[1m"                                      
 tput cup "$CUE_ROW" 4; printf '♪'
 for i in "${!title_lines[@]}"; do tput cup $((CUE_ROW + i)) 6; printf '%s' "${title_lines[$i]}"; done     # Every line starts under the words, not the note
 tput sgr0
+}
+
+# pick_track: J was pressed. Lists the recording's tracks, with the one after the track being played already chosen (or the last, if
+# that is playing), and puts the position in the list of the one the user picks into JUMPTO: empty if they cancel. The music plays on
+# meanwhile. --keep-tite puts the list on the terminal's alternate screen, where the notes editor goes too, so that the playing screen,
+# album art included, is still there afterwards.
+function pick_track {
+local i title next=$(( CUE_SHOWING + 1 )) rows=${#CUE_STARTS[@]} chosen
+local -a tracks=()
+JUMPTO=""
+if [[ $next -ge ${#CUE_STARTS[@]} ]]; then next=$(( ${#CUE_STARTS[@]} - 1 )); fi
+for i in "${!CUE_STARTS[@]}"; do
+  title="${CUE_TITLES[$i]}"; if [[ -z $title ]]; then title="(no title)"; fi
+  printf -v title '%*d. %s' "${#rows}" $(( i + 1 )) "$title"
+  title=$(fit_text "$title" 74)
+  while [[ ${#title} -lt 74 ]]; do title+=" "; done                      # All the same length, or dialog would centre the list on the longest
+  if [[ $i -eq $next ]]; then tracks+=("$i" "$title" ON); else tracks+=("$i" "$title" OFF); fi
+done
+if [[ $rows -gt 16 ]]; then rows=16; fi
+tput sgr0
+chosen=$(dialog --keep-tite --no-tags --no-hot-list --default-item "$next" --backtitle "Giocoso Track Selection" --title " Jump to Track " \
+  --radiolist "\nSelect the track to jump to:" $(( rows + 8 )) 90 "$rows" "${tracks[@]}" 3>&1 1>&2 2>&3)
+if [[ $? -eq 0 && $chosen =~ ^[0-9]+$ ]]; then JUMPTO=$chosen; fi
+tput sgr0; tput civis
+}
+
+# jump_to_track: stops the music and starts it again, in the same play, from the start of the track in JUMPTO. The play cycle, Repeat
+# and Autostop carry on as if nothing had happened, but JUMPED means that the play won't be recorded: not all of it will be heard.
+function jump_to_track {
+local start="${CUE_POINTS[$JUMPTO]}" f i path samples rate quote="'" escaped="'\\''"
+local -a sink env=()
+JUMPED=1
+kill -9 $PID 2>/dev/null; wait $PID 2>/dev/null
+: > "$CONFDIR/txt/giocoso-tracklist.txt"                                  # The same list, but with each FLAC's length, so that ffmpeg can go straight to the track
+for f in *.flac; do
+  path="$PWD/$f"
+  printf "file '%s'\n" "${path//$quote/$escaped}" >> "$CONFDIR/txt/giocoso-tracklist.txt"
+  samples=""; rate=""; { read -r samples; read -r rate; } < <($METAFLAC --show-total-samples --show-sample-rate "$f" 2>/dev/null)
+  if [[ $samples =~ ^[1-9][0-9]*$ && $rate =~ ^[1-9][0-9]*$ ]]; then
+    LC_ALL=C awk -v s="$samples" -v r="$rate" 'BEGIN { printf "duration %.6f\n", s/r }' >> "$CONFDIR/txt/giocoso-tracklist.txt"
+  fi
+done
+AF_FILTER="${AF_FILTER#adelay=2000:all=1}"; AF_FILTER="${AF_FILTER#,}"; if [[ -z $AF_FILTER ]]; then AF_FILTER="anull"; fi     # No silent lead-in this time
+LEADIN=0
+
+# The same sound outputs as every other play uses
+if [[ $(uname -a) == *"Darwin"* ]]; then
+  if [[ $FORCE_PULSE -eq 1 ]]; then env=("${PULSEENV[@]}"); sink=(pulse "default?async=1"); else sink=(audiotoolbox -); fi
+elif [[ $(uname -a) == *"microsoft"* || $FORCE_PULSE -eq 1 ]]; then
+  if [[ $FORCE_PULSE -eq 1 ]]; then env=("${PULSEENV[@]}"); fi
+  sink=(pulse -)
+else
+  sink=(alsa "$AUDIODEVICE")
+fi
+"${env[@]}" $FFMPEG -stats_period 1 -f concat -safe 0 -ss "$start" -i "$CONFDIR/txt/giocoso-tracklist.txt" -af "$AF_FILTER" -max_muxing_queue_size 4096 -f "${sink[@]}" |& gawk -v RS="\r" -v FS='[= ]' 'NR > 1 && /time=/ {print $4; fflush("/dev/stdout")}' > "$CONFDIR/txt/playcounter.txt" &
+PID=""
+for i in {1..30}; do                                                      # Until it is running, the play would seem to have ended
+  PID=$(pgrep -f "$FFNAME -stats_period 1"); if [[ -n $PID ]]; then break; fi
+  sleep 0.1
+done
+
+DURATION=$(( DURATION + ${PLAY_OFFSET:-0} - ${CUE_STARTS[$JUMPTO]} ))     # As for a resumed play, what is left from here to the end
+PLAY_OFFSET=${CUE_STARTS[$JUMPTO]}
+DURATION_IN_HOURS=$(convert_from_secs $DURATION)
+CUE_SHOWING=-1; POSITION_IN_STREAM_IN_SECS=0; unset ENDING_TIME
 }
 
 # wrap_performers TEXT WIDTH ROWS: wraps TEXT into lines of up to WIDTH characters, in the caller's performers array. If that takes
