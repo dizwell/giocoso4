@@ -185,7 +185,7 @@ tput sgr0
 # meanwhile. --keep-tite puts the list on the terminal's alternate screen, where the notes editor goes too, so that the playing screen,
 # album art included, is still there afterwards.
 function pick_track {
-local i title next=$(( CUE_SHOWING + 1 )) rows=${#CUE_STARTS[@]} chosen
+local i title next=$(( CUE_SHOWING + 1 )) rows=${#CUE_STARTS[@]} chosen backtitle="Giocoso Track Selection"
 local -a tracks=()
 JUMPTO=""
 if [[ $next -ge ${#CUE_STARTS[@]} ]]; then next=$(( ${#CUE_STARTS[@]} - 1 )); fi
@@ -196,8 +196,9 @@ for i in "${!CUE_STARTS[@]}"; do
   if [[ $i -eq $next ]]; then tracks+=("$i" "$title" ON); else tracks+=("$i" "$title" OFF); fi
 done
 if [[ $rows -gt 12 ]]; then rows=12; fi
+if [[ -n $THISALBUM ]]; then backtitle+=" : $(fit_text "$THISALBUM" 75)"; fi     # The list hides the playing screen, so say which recording it is for
 tput sgr0
-chosen=$(dialog --keep-tite --no-tags --no-hot-list --default-item "$next" --backtitle "Giocoso Track Selection" --title " Jump to Track " \
+chosen=$(dialog --keep-tite --no-tags --no-hot-list --default-item "$next" --backtitle "$backtitle" --title " Jump to Track " \
   --radiolist "\nSelect the track to jump to:" $(( rows + 8 )) 90 "$rows" "${tracks[@]}" 3>&1 1>&2 2>&3)
 if [[ $? -eq 0 && $chosen =~ ^[0-9]+$ ]]; then JUMPTO=$chosen; fi
 tput sgr0; tput civis
