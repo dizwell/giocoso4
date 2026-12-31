@@ -13,6 +13,7 @@ rm -f "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/rep
 STARTEDPLAYING=$($DATEPROG +'%H:%M:%S')             # Invariant 'now' in hh:mm:ss format, indicating when this play started
 PID=$(pgrep -f "$FFNAME -stats_period 1")            # Process ID of the playing session
 unset ENDING_TIME
+SCRUBBED=0                                           # 1 once the arrow keys have been used to move through the recording (scrub, in giofunctions.sh)
 LEADIN=0; [[ $AF_FILTER == adelay=2000* ]] && LEADIN=2   # Seconds of silence ffmpeg plays before the music starts, which its position includes
 OPENER=xdg-open; [[ $OSFAMILY == *MACOS* ]] && OPENER=open
 
@@ -144,7 +145,11 @@ while [[ -f $CONFDIR/txt/nowplaying.txt ]]; do
     else	  
        tput cup 1 61; tput setaf $MAINTEXT; echo -n "Selection:  "; tput setaf $INFOTEXT; echo -n "$PADPLAYS"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$LINESELECTIONS";
     fi
-    tput cup 2 61; tput setaf $MAINTEXT; echo -n "Played:     "; tput setaf $INFOTEXT; echo -n "${POSITION_IN_STREAM:0:8}"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$DURATION_IN_HOURS"
+    PLAYEDTEXT="${POSITION_IN_STREAM:0:8}"; TOTALTEXT="$DURATION_IN_HOURS"
+    if [[ $SCRUBBED -eq 1 ]]; then                      # Carry on from the times shown during the scrub, which are for the whole recording
+      PLAYEDTEXT=$(convert_from_secs $(( PLAY_OFFSET + POSITION_IN_STREAM_IN_SECS ))); TOTALTEXT=$(convert_from_secs $(( PLAY_OFFSET + DURATION )))
+    fi
+    tput cup 2 61; tput setaf $MAINTEXT; echo -n "Played:     "; tput setaf $INFOTEXT; echo -n "$PLAYEDTEXT"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$TOTALTEXT"
     tput cup 3 61; tput setaf $MAINTEXT; echo -n "Ending at:  "; tput setaf $INFOTEXT; echo -n "$ENDING_TIME"
     if [[ $POSITION_IN_STREAM_IN_SECS -gt 0 || $CUE_SHOWING -lt 0 ]]; then              # A 0 part-way through is only ffmpeg not saying: leave the title alone
       show_track_title $(( ${PLAY_OFFSET:-0} + POSITION_IN_STREAM_IN_SECS - LEADIN ))   # PLAY_OFFSET is where in the recording a resumed play started
@@ -174,6 +179,8 @@ while [[ -f $CONFDIR/txt/nowplaying.txt ]]; do
         g|G ) if [[ $FOLDERPLAY -ne 1 ]]; then tput cup 25 4; source "$CONFDIR/bin/giocontrol.sh" rgflip; fi;;     # ReplayGain on or off (pause, then auto-resume)
         n|N ) if [[ $DIRECT_PLAY -eq 0 && $FOLDERPLAY -ne 1 ]]; then source "$CONFDIR/bin/gioretnote.sh" edit_existing; fi;;
         j|J ) if [[ $DIRECT_PLAY -eq 0 && ${#CUE_STARTS[@]} -gt 1 ]]; then pick_track; if [[ -n $JUMPTO ]]; then jump_to_track; fi; fi;;     # Jump to another track
+$'\e[C'*|$'\eOC'* ) if [[ $DIRECT_PLAY -eq 0 ]]; then scrub forward; fi;;     # Right arrow: move forward through the recording
+$'\e[D'*|$'\eOD'* ) if [[ $DIRECT_PLAY -eq 0 ]]; then scrub back; fi;;        # Left arrow: move back
         F|f ) "$OPENER" "$PLAYDIR" 2>/dev/null ;;
         K|k ) if [[ -f $PLAYDIR/booklet.pdf ]]; then "$OPENER" "$PLAYDIR/booklet.pdf" 2>/dev/null; fi ;;
     Q|q|X|x ) exit_program;;

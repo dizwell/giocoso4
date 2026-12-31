@@ -245,6 +245,62 @@ DURATION_IN_HOURS=$(convert_from_secs $DURATION)
 CUE_SHOWING=-1; POSITION_IN_STREAM_IN_SECS=0; unset ENDING_TIME
 }
 
+# read_arrow SECONDS: waits that long, at most, for a key. ARROW is then back or forward, or empty if it was some other key. Fails if
+# none was pressed.
+function read_arrow {
+local key ch
+ARROW=""
+read -t "$1" -rsN 1 key; if [[ -z $key ]]; then return 1; fi
+if [[ $key != $'\e' ]]; then return 0; fi
+read -t 0.05 -rsN 1 ch; if [[ $ch != "[" && $ch != "O" ]]; then return 0; fi
+while read -t 0.05 -rsN 1 ch; do if [[ $ch == [A-Za-z~] ]]; then break; fi; done      # The key itself is the last letter of the sequence
+case $ch in C) ARROW=forward;; D) ARROW=back;; esac
+return 0
+}
+
+# scrub DIRECTION (back or forward): the left or right arrow key was pressed. The music stops and the time played moves back or forward
+# for as long as the key is held down, the track titles changing to suit; when it is let go, the music carries on from there. A tap
+# moves 10 seconds. A key held down moves in steps of 10 seconds, about ten or so a second, then of 30 seconds once it has been held
+# for 2 seconds and of 60 once it has been held for 5. As with J, the play won't be recorded.
+function scrub {
+local direction="$1" total=$(( DURATION + ${PLAY_OFFSET:-0} )) position limit step now last=0 held=0 shown ending finished REPLY
+local at_played at_ending main info
+
+convert_to_secs "$(tail -n 20 "$CONFDIR/txt/playcounter.txt" 2>/dev/null | $GREPPROG -oE '[0-9]+:[0-9]+:[0-9]+' | tail -n 1)"     # The last time ffmpeg gave
+position=$(( ${PLAY_OFFSET:-0} + REPLY - LEADIN )); if [[ $position -lt 0 ]]; then position=0; fi
+limit=$(( total - 10 ))                                            # Always leave the last 10 seconds to play, so that the recording ends as usual
+if [[ $direction == forward && $position -ge $limit ]]; then return; fi
+
+at_played=$(tput cup 2 73); at_ending=$(tput cup 3 73); main=$(tput setaf "$MAINTEXT"); info=$(tput setaf "$INFOTEXT")     # Looked up once: this has to be quick
+printf -v finished '%02d:%02d:%02d' $(( total / 3600 )) $(( total % 3600 / 60 )) $(( total % 60 ))
+PID=$(pgrep -f "$FFNAME -stats_period 1"); if [[ -n $PID ]]; then kill -9 $PID 2>/dev/null; wait $PID 2>/dev/null; fi
+
+while true; do
+  now=${EPOCHREALTIME/[.,]/}                                       # In millionths of a second
+  if [[ -n $direction && $(( now - last )) -ge 75000 ]]; then
+    if [[ $(( now - last )) -gt 250000 ]]; then held=$now; fi      # Too long a gap for a key being held down: this is a new press
+    step=10
+    if [[ $(( now - held )) -ge 5000000 ]]; then step=60; elif [[ $(( now - held )) -ge 2000000 ]]; then step=30; fi
+    if [[ $direction == forward ]]; then position=$(( position + step )); else position=$(( position - step )); fi
+    if [[ $position -gt $limit ]]; then position=$limit; fi
+    if [[ $position -lt 0 ]]; then position=0; fi
+    last=$now
+    printf -v shown '%02d:%02d:%02d' $(( position / 3600 )) $(( position % 3600 / 60 )) $(( position % 60 ))
+    printf -v ending '%(%T)T' $(( now / 1000000 + total - position ))
+    printf '%s' "$at_played$info$shown$main of $info$finished$at_ending$info$ending"
+    show_track_title "$position"
+  fi
+  if ! read_arrow 0.7; then break; fi                              # Longer than the wait before a held key starts to repeat, so this means it was let go
+  if [[ -z $ARROW ]]; then break; fi                               # Some other key: carry on from here straight away
+  if [[ $ARROW != "$direction" ]]; then direction=$ARROW; last=0; fi
+done
+
+# Start the music again with J's own code: as far as that is concerned, there is a track starting at exactly this point
+local -a CUE_STARTS=("$position") CUE_POINTS=("$position")
+JUMPTO=0; jump_to_track
+SCRUBBED=1                                                         # From here on, giocount.sh shows the time played from the start of the recording
+}
+
 # wrap_performers TEXT WIDTH ROWS: wraps TEXT into lines of up to WIDTH characters, in the caller's performers array. If that takes
 # more than ROWS lines, the text is cut after the last whole performer that fits, and an ellipsis added: that is, at the last comma,
 # not counting any in brackets. If the last two lines have no such comma, it is cut after the last whole word instead.
