@@ -161,14 +161,19 @@ DURCOMPOSITION=$($METAFLAC $UTFCHARS --show-tag=Album "$f" 2>/dev/null | $SEDPRO
 DURRECHASH=$(echo -n "$DURCOMPOSER$DURCOMPOSITION" | $MD5PROG | gawk '{print $1}')
 
 # See if there is an entry in the database for the recording being played.
-# If so, retrieve the DURATION value from the database.
-SQLSTMT="select ifnull(duration,0) from global_recordings where rechashvalue='$DURRECHASH'"
-TOTALDUR=$("${PROCONN[@]}" -N -B -e "$SQLSTMT" 2>/dev/null)
+# If so, retrieve the DURATION value from the database. A direct play never asks: its folder's
+# tags may match a recording in the database without its files being the same ones.
+if [[ $FOLDERPLAY -eq 1 ]]; then
+  TOTALDUR=0
+else
+  SQLSTMT="select ifnull(duration,0) from global_recordings where rechashvalue='$DURRECHASH'"
+  TOTALDUR=$("${PROCONN[@]}" -N -B -e "$SQLSTMT" 2>/dev/null)
+fi
 TOTALDUR=$(round $TOTALDUR/1 0)                               # Converts the returned value to an integer number of seconds
 PLAYSECS=$TOTALDUR
 PLAYLENGTH=$($DATEPROG -d@$TOTALDUR -u +%H:%M:%S)               # duration of current recording, in hh:mm:ss format
 
-# If there is no matching database recording, then TOTALDUR will be zero and duration
+# If there is no matching database recording (or this is a direct play), then TOTALDUR will be zero and duration
 # can be computed ab initio
 TOTALDUR=$(awk '{$0=int($0)}1' <<< "$TOTALDUR")                     # Needed to turn a string into an integer for assessment as to whether it's zero or not
 if [[ $TOTALDUR -eq 0 ]]; then
