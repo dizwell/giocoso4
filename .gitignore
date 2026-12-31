@@ -53,7 +53,9 @@
 /txt/install-log.txt
 /txt/mgioplay.txt
 /txt/nowplaying.txt
+/txt/playposition.txt
 /txt/repeat.txt
+/txt/scrub-request.txt
 /txt/searchfilter.txt
 /txt/skip.txt
 /txt/sqlfilter.txt

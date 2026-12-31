@@ -9,11 +9,11 @@
 #
 ####################################################################
 [[ $DIRECT_PLAY -eq 1 ]] && trap minig_hangup SIGHUP   # minig: playback is running and immune to a dropped connection; restore minig's handler
-rm -f "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/repeat.txt" "$CONFDIR/txt/pause.txt" "$CONFDIR/txt/rgflip-request.txt" 2>/dev/null
+rm -f "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/repeat.txt" "$CONFDIR/txt/pause.txt" "$CONFDIR/txt/rgflip-request.txt" "$CONFDIR/txt/scrub-request.txt" "$CONFDIR/txt/playposition.txt" 2>/dev/null
 STARTEDPLAYING=$($DATEPROG +'%H:%M:%S')             # Invariant 'now' in hh:mm:ss format, indicating when this play started
 PID=$(pgrep -f "$FFNAME -stats_period 1")            # Process ID of the playing session
 unset ENDING_TIME
-SCRUBBED=0                                           # 1 once the arrow keys have been used to move through the recording (scrub, in giofunctions.sh)
+SCRUBBED=0 ENDING_CHANGED=0                          # 1 once the arrow keys have been used to move through the recording (scrub, in giofunctions.sh)
 LEADIN=0; [[ $AF_FILTER == adelay=2000* ]] && LEADIN=2   # Seconds of silence ffmpeg plays before the music starts, which its position includes
 OPENER=xdg-open; [[ $OSFAMILY == *MACOS* ]] && OPENER=open
 
@@ -119,7 +119,8 @@ while [[ -f $CONFDIR/txt/nowplaying.txt ]]; do
   fi
   
   printf -v CURSECS '%(%S)T' -1; CURSECS=$((10#$CURSECS))                           # Update the text files for progress reports, but only every 30 seconds
-  if [[ $((CURSECS % 30)) -eq  0 ]]; then
+  if [[ -n $ENDING_TIME && ( $((CURSECS % 30)) -eq 0 || $ENDING_CHANGED -eq 1 ) ]]; then     # Or as soon as it's known after the arrow keys have been used
+    ENDING_CHANGED=0
     $SEDPROG -i "/.*Ending at.*/c \\<b\>Ending at\</b\>     : $ENDING_TIME" "$CONFDIR"/txt/newplay.txt 2>/dev/null
     $SEDPROG -i "/.*Ending at.*/c \\Ending at@\\$ENDING_TIME" "$CONFDIR"/txt/mgioplay.txt 2>/dev/null
   fi
@@ -138,16 +139,20 @@ while [[ -f $CONFDIR/txt/nowplaying.txt ]]; do
     *)  printf -v PADPLAYS "%05d" "$PLAYS";;   # In all other cases, zero-pad plays to 5 digits long
   esac
 
+  PLAYEDTEXT="${POSITION_IN_STREAM:0:8}"; TOTALTEXT="$DURATION_IN_HOURS"
+  if [[ $SCRUBBED -eq 1 ]]; then                        # Carry on from the times shown during the scrub, which are for the whole recording
+    PLAYEDTEXT=$(convert_from_secs $(( PLAY_OFFSET + POSITION_IN_STREAM_IN_SECS ))); TOTALTEXT=$(convert_from_secs $(( PLAY_OFFSET + DURATION )))
+  fi
+  if [[ $POSITION_IN_STREAM_IN_SECS -gt $LEADIN ]]; then      # For a remote control that is watching: how far into the recording this is, and how long it is
+    printf '%s %s\n' $(( ${PLAY_OFFSET:-0} + POSITION_IN_STREAM_IN_SECS - LEADIN )) $(( ${PLAY_OFFSET:-0} + DURATION )) > "$CONFDIR/txt/playposition.txt"
+  fi
+
   if [[ $DIRECT_PLAY -eq 0 ]]; then
     SEARCHFILTER=""; read -r SEARCHFILTER 2>/dev/null < "$CONFDIR/txt/searchfilter.txt"
     if [[ $SEARCHFILTER == "Global Resume" ]]; then
       tput cup 1 61; tput setaf $MAINTEXT; echo -n "Selection:  "; tput setaf $INFOTEXT; echo -n "1"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "1 (Resumed Play)";
     else	  
        tput cup 1 61; tput setaf $MAINTEXT; echo -n "Selection:  "; tput setaf $INFOTEXT; echo -n "$PADPLAYS"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$LINESELECTIONS";
-    fi
-    PLAYEDTEXT="${POSITION_IN_STREAM:0:8}"; TOTALTEXT="$DURATION_IN_HOURS"
-    if [[ $SCRUBBED -eq 1 ]]; then                      # Carry on from the times shown during the scrub, which are for the whole recording
-      PLAYEDTEXT=$(convert_from_secs $(( PLAY_OFFSET + POSITION_IN_STREAM_IN_SECS ))); TOTALTEXT=$(convert_from_secs $(( PLAY_OFFSET + DURATION )))
     fi
     tput cup 2 61; tput setaf $MAINTEXT; echo -n "Played:     "; tput setaf $INFOTEXT; echo -n "$PLAYEDTEXT"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$TOTALTEXT"
     tput cup 3 61; tput setaf $MAINTEXT; echo -n "Ending at:  "; tput setaf $INFOTEXT; echo -n "$ENDING_TIME"
@@ -156,7 +161,7 @@ while [[ -f $CONFDIR/txt/nowplaying.txt ]]; do
     fi
     tput cup 3 77; tput setaf 0
   else                                                  # minig: the playing time, in the line above its play details
-    tput cup 17 4; tput setaf $MAINTEXT; echo -n "Played: "; tput setaf $INFOTEXT; echo -n "${POSITION_IN_STREAM:0:8}"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$DURATION_IN_HOURS"
+    tput cup 17 4; tput setaf $MAINTEXT; echo -n "Played: "; tput setaf $INFOTEXT; echo -n "$PLAYEDTEXT"; tput setaf $MAINTEXT; echo -n " of "; tput setaf $INFOTEXT; echo -n "$TOTALTEXT"
   fi
   if [[ $LOSTTERMINAL -eq 1 ]]; then input=""; sleep 0.95     # minig with its connection gone: no keys can arrive
   else read -t 0.95 -rsN 1 input; fi                    # Check to see if any control keys have been pressed
@@ -179,8 +184,8 @@ while [[ -f $CONFDIR/txt/nowplaying.txt ]]; do
         g|G ) if [[ $FOLDERPLAY -ne 1 ]]; then tput cup 25 4; source "$CONFDIR/bin/giocontrol.sh" rgflip; fi;;     # ReplayGain on or off (pause, then auto-resume)
         n|N ) if [[ $DIRECT_PLAY -eq 0 && $FOLDERPLAY -ne 1 ]]; then source "$CONFDIR/bin/gioretnote.sh" edit_existing; fi;;
         j|J ) if [[ $DIRECT_PLAY -eq 0 && ${#CUE_STARTS[@]} -gt 1 ]]; then pick_track; if [[ -n $JUMPTO ]]; then jump_to_track; fi; fi;;     # Jump to another track
-$'\e[C'*|$'\eOC'* ) if [[ $DIRECT_PLAY -eq 0 ]]; then scrub forward; fi;;     # Right arrow: move forward through the recording
-$'\e[D'*|$'\eOD'* ) if [[ $DIRECT_PLAY -eq 0 ]]; then scrub back; fi;;        # Left arrow: move back
+$'\e[C'*|$'\eOC'* ) scrub forward;;     # Right arrow: move forward through the recording
+$'\e[D'*|$'\eOD'* ) scrub back;;        # Left arrow: move back
         F|f ) "$OPENER" "$PLAYDIR" 2>/dev/null ;;
         K|k ) if [[ -f $PLAYDIR/booklet.pdf ]]; then "$OPENER" "$PLAYDIR/booklet.pdf" 2>/dev/null; fi ;;
     Q|q|X|x ) exit_program;;
@@ -201,6 +206,13 @@ $'\e[D'*|$'\eOD'* ) if [[ $DIRECT_PLAY -eq 0 ]]; then scrub back; fi;;        # 
   if [[ -f $CONFDIR/txt/rgflip-request.txt ]]; then
     rm -f "$CONFDIR/txt/rgflip-request.txt" 2>/dev/null
     if [[ $FOLDERPLAY -ne 1 ]]; then tput cup 25 4; source "$CONFDIR/bin/giocontrol.sh" rgflip; fi
+  fi
+
+  # Handling requests from the remote control (minig) to move to another part of the recording: see scrub_remotely
+  # ===============================================================================================================
+  if [[ -f $CONFDIR/txt/scrub-request.txt ]]; then
+    read -r SCRUBTO SCRUBTOTAL 2>/dev/null < "$CONFDIR/txt/scrub-request.txt"; rm -f "$CONFDIR/txt/scrub-request.txt" 2>/dev/null
+    if [[ $SCRUBTO =~ ^[0-9]+$ && $SCRUBTOTAL == "$(( ${PLAY_OFFSET:-0} + DURATION ))" ]]; then play_from "$SCRUBTO"; fi
   fi
 
   # Handling Autostops
@@ -264,4 +276,5 @@ $'\e[D'*|$'\eOD'* ) if [[ $DIRECT_PLAY -eq 0 ]]; then scrub back; fi;;        # 
   fi
 
 done
+rm -f "$CONFDIR/txt/playposition.txt" 2>/dev/null
 stty "$ORIG_STTY" 2>/dev/null

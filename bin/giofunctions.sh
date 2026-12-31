@@ -6,7 +6,7 @@
 # Every play run starts clean: a Terminate (or Autostop, Skip, Repeat) pressed during the last piece of an earlier run
 # would otherwise still be lying about, and stop the new run before it plays anything
 function clear_play_flags {
-rm -f "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/skip.txt" "$CONFDIR/txt/repeat.txt" "$CONFDIR/txt/pause.txt" "$CONFDIR/txt/rgflip-request.txt" >/dev/null 2>&1
+rm -f "$CONFDIR/txt/terminate.txt" "$CONFDIR/txt/autostop.txt" "$CONFDIR/txt/skip.txt" "$CONFDIR/txt/repeat.txt" "$CONFDIR/txt/pause.txt" "$CONFDIR/txt/rgflip-request.txt" "$CONFDIR/txt/scrub-request.txt" >/dev/null 2>&1
 }
 
 function pause_time_column {
@@ -245,12 +245,13 @@ DURATION_IN_HOURS=$(convert_from_secs $DURATION)
 CUE_SHOWING=-1; POSITION_IN_STREAM_IN_SECS=0; unset ENDING_TIME
 }
 
-# read_arrow SECONDS: waits that long, at most, for a key. ARROW is then back or forward, or empty if it was some other key. Fails if
-# none was pressed.
+# read_arrow SECONDS [KEY]: waits that long, at most, for a key, unless KEY, its first character, has been read already. ARROW is then
+# back or forward, or empty if it was some other key. Fails if none was pressed.
 function read_arrow {
-local key ch
+local key="$2" ch
 ARROW=""
-read -t "$1" -rsN 1 key; if [[ -z $key ]]; then return 1; fi
+if [[ -z $key ]]; then read -t "$1" -rsN 1 key; fi
+if [[ -z $key ]]; then return 1; fi
 if [[ $key != $'\e' ]]; then return 0; fi
 read -t 0.05 -rsN 1 ch; if [[ $ch != "[" && $ch != "O" ]]; then return 0; fi
 while read -t 0.05 -rsN 1 ch; do if [[ $ch == [A-Za-z~] ]]; then break; fi; done      # The key itself is the last letter of the sequence
@@ -258,34 +259,30 @@ case $ch in C) ARROW=forward;; D) ARROW=back;; esac
 return 0
 }
 
-# scrub DIRECTION (back or forward): the left or right arrow key was pressed. A tap is ignored, in case it was an accident: the key has
-# to be held down. The music then stops and the time played moves back or forward for as long as it is held, the track titles changing
-# to suit; when it is let go, the music carries on from there. It moves in steps of 10 seconds, about ten or so a second, then of 30
-# seconds once it has been going for 2 seconds and of 60 once it has been going for 5. As with J, the play won't be recorded.
-function scrub {
-local direction="$1" total=$(( DURATION + ${PLAY_OFFSET:-0} )) position limit step now last=0 held=0 repeats=0 before shown ending finished REPLY
-local at_played at_ending main info
-
-convert_to_secs "$(tail -n 20 "$CONFDIR/txt/playcounter.txt" 2>/dev/null | $GREPPROG -oE '[0-9]+:[0-9]+:[0-9]+' | tail -n 1)"     # The last time ffmpeg gave
-position=$(( ${PLAY_OFFSET:-0} + REPLY - LEADIN )); if [[ $position -lt 0 ]]; then position=0; fi
-limit=$(( total - 10 ))                                            # Always leave the last 10 seconds to play, so that the recording ends as usual
-if [[ $direction == forward && $position -ge $limit ]]; then return; fi
-
-before=${EPOCHREALTIME/[.,]/}                                      # In millionths of a second
-while [[ $repeats -lt 2 ]]; do                                     # A key held down repeats quickly after its initial wait. Until it has, leave the music alone
-  if ! read_arrow 0.7 || [[ $ARROW != "$direction" ]]; then return; fi
+# arrow_held DIRECTION: an arrow key was pressed. Is it being held down, and not just tapped, perhaps by accident? A key held down
+# repeats quickly after its initial wait.
+function arrow_held {
+local repeats=0 now before=${EPOCHREALTIME/[.,]/}                  # In millionths of a second
+while [[ $repeats -lt 2 ]]; do
+  if ! read_arrow 0.7 || [[ $ARROW != "$1" ]]; then return 1; fi
   now=${EPOCHREALTIME/[.,]/}
   if [[ $(( now - before )) -le 250000 ]]; then repeats=$(( repeats + 1 )); else repeats=0; fi
   before=$now
 done
+return 0
+}
 
-at_played=$(tput cup 2 73); at_ending=$(tput cup 3 73); main=$(tput setaf "$MAINTEXT"); info=$(tput setaf "$INFOTEXT")     # Looked up once: this has to be quick
+# scrub_while_held DIRECTION: moves the caller's position (in seconds, from 0 to its limit) back or forward until the arrow key is let
+# go. It moves in steps of 10 seconds, about ten or so a second, then of 30 seconds once it has been going for 2 seconds and of 60 once
+# it has been going for 5. The position is shown, out of the caller's total, at the caller's at_played; if the caller gives an at_ending
+# too, then the time at which the recording would end is shown there.
+function scrub_while_held {
+local direction="$1" step now last=0 held=0 shown ending finished main info
+main=$(tput setaf "$MAINTEXT"); info=$(tput setaf "$INFOTEXT")     # Looked up once: this has to be quick
 printf -v finished '%02d:%02d:%02d' $(( total / 3600 )) $(( total % 3600 / 60 )) $(( total % 60 ))
-PID=$(pgrep -f "$FFNAME -stats_period 1"); if [[ -n $PID ]]; then kill -9 $PID 2>/dev/null; wait $PID 2>/dev/null; fi
-
 while true; do
   now=${EPOCHREALTIME/[.,]/}
-  if [[ -n $direction && $(( now - last )) -ge 75000 ]]; then
+  if [[ $(( now - last )) -ge 75000 ]]; then
     if [[ $(( now - last )) -gt 250000 ]]; then held=$now; fi      # Too long a gap for a key being held down: this is a new press, a tap to adjust the position
     step=10
     if [[ $(( now - held )) -ge 5000000 ]]; then step=60; elif [[ $(( now - held )) -ge 2000000 ]]; then step=30; fi
@@ -294,19 +291,59 @@ while true; do
     if [[ $position -lt 0 ]]; then position=0; fi
     last=$now
     printf -v shown '%02d:%02d:%02d' $(( position / 3600 )) $(( position % 3600 / 60 )) $(( position % 60 ))
-    printf -v ending '%(%T)T' $(( now / 1000000 + total - position ))
-    printf '%s' "$at_played$info$shown$main of $info$finished$at_ending$info$ending"
+    printf '%s' "$at_played$info$shown$main of $info$finished"
+    if [[ -n $at_ending ]]; then printf -v ending '%(%T)T' $(( now / 1000000 + total - position )); printf '%s' "$at_ending$info$ending"; fi
     show_track_title "$position"
   fi
   if ! read_arrow 0.7; then break; fi                              # Longer than the wait before a held key starts to repeat, so this means it was let go
   if [[ -z $ARROW ]]; then break; fi                               # Some other key: carry on from here straight away
   if [[ $ARROW != "$direction" ]]; then direction=$ARROW; last=0; fi
 done
+}
 
-# Start the music again with J's own code: as far as that is concerned, there is a track starting at exactly this point
-local -a CUE_STARTS=("$position") CUE_POINTS=("$position")
-JUMPTO=0; jump_to_track
-SCRUBBED=1                                                         # From here on, giocount.sh shows the time played from the start of the recording
+# scrub DIRECTION (back or forward): the left or right arrow key was pressed in the session that is playing the music. If it is held
+# down, the music stops and the time played moves back or forward, the track titles changing to suit; when it is let go, the music
+# carries on from there. As with J, the play won't be recorded.
+function scrub {
+local total=$(( DURATION + ${PLAY_OFFSET:-0} )) position limit at_played at_ending="" REPLY
+convert_to_secs "$(tail -n 20 "$CONFDIR/txt/playcounter.txt" 2>/dev/null | $GREPPROG -oE '[0-9]+:[0-9]+:[0-9]+' | tail -n 1)"     # The last time ffmpeg gave
+position=$(( ${PLAY_OFFSET:-0} + REPLY - LEADIN )); if [[ $position -lt 0 ]]; then position=0; fi
+limit=$(( total - 10 ))                                            # Always leave the last 10 seconds to play, so that the recording ends as usual
+if [[ $1 == forward && $position -ge $limit ]]; then return; fi
+if ! arrow_held "$1"; then return; fi                              # Until now, the music has been left alone
+if [[ $DIRECT_PLAY -eq 0 ]]; then at_played=$(tput cup 2 73); at_ending=$(tput cup 3 73); else at_played=$(tput cup 17 12); fi
+PID=$(pgrep -f "$FFNAME -stats_period 1"); if [[ -n $PID ]]; then kill -9 $PID 2>/dev/null; wait $PID 2>/dev/null; fi
+scrub_while_held "$1"
+play_from "$position"
+}
+
+# play_from SECONDS: carries on with the current play from that point in the recording. This is J's own code: as far as that is
+# concerned, there is a track starting at exactly this point.
+function play_from {
+local -a CUE_STARTS=("$1") CUE_POINTS=("$1")
+JUMPTO=0
+if [[ $DIRECT_PLAY -eq 1 ]]; then trap '' SIGHUP; fi               # As in start_playback: a dropped connection mustn't stop the remote control's music
+jump_to_track
+if [[ $DIRECT_PLAY -eq 1 ]]; then trap minig_hangup SIGHUP; fi
+SCRUBBED=1                                                         # From here on, giocount.sh shows the time played from the start of the recording...
+ENDING_CHANGED=1                                                   # ...and tells the remote control straight away when it will now end
+printf '%s %s\n' "$1" $(( PLAY_OFFSET + DURATION )) > "$CONFDIR/txt/playposition.txt"
+}
+
+# scrub_remotely DIRECTION: an arrow key was pressed in a remote control that is only watching another session play. That session says
+# where it has got to in playposition.txt. The music plays on while the key is held down; when it is let go, that session is asked, in
+# scrub-request.txt, to carry on from the new position. The recording's length goes with it, in case another has started meanwhile.
+function scrub_remotely {
+local position total limit at_played at_ending=""
+local -a CUE_STARTS=()                                             # The remote control has no track titles to show
+read -r position total 2>/dev/null < "$CONFDIR/txt/playposition.txt"
+if ! [[ $position =~ ^[0-9]+$ && $total =~ ^[0-9]+$ ]]; then return; fi
+limit=$(( total - 10 )); if [[ $1 == forward && $position -ge $limit ]]; then return; fi
+if ! arrow_held "$1"; then return; fi
+tput cup 21 4; tput setaf "$MAINTEXT"; echo -n "Moving to:"; at_played=$(tput cup 21 16)
+scrub_while_held "$1"
+tput cup 21 4; printf '%41s' ''
+if [[ -f $CONFDIR/txt/playposition.txt ]]; then printf '%s %s\n' "$position" "$total" > "$CONFDIR/txt/scrub-request.txt"; fi
 }
 
 # wrap_performers TEXT WIDTH ROWS: wraps TEXT into lines of up to WIDTH characters, in the caller's performers array. If that takes

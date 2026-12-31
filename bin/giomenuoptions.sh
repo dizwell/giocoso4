@@ -436,6 +436,12 @@ FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" 2>/dev/null | $GREPPR
         fi
         continue
       fi
+      if [[ $option == $'\e' ]]; then                   # The left and right arrow keys, held down: rewind and fast forward
+        MGSTTY=$(stty -g); stty -echo -icanon time 0 min 0
+        read_arrow 0 "$option"; if [[ -n $ARROW && $MGDETAILS -eq 1 ]]; then scrub_remotely "$ARROW"; fi
+        stty "$MGSTTY" 2>/dev/null
+        continue
+      fi
       case $option in
          p|P ) FFMPEGCOUNT=$(ps -ef | $GREPPROG "$FFNAME -stats_period 1" | $GREPPROG -v $GREPPROG | wc -l)
                if [[ $FFMPEGCOUNT -eq 0 && ! -f $CONFDIR/txt/searchfilter.txt ]]; then source "$CONFDIR/bin/giomplay.sh"; { MENUNEXT=minig; break; }
