@@ -25,7 +25,7 @@
 # The giocoso3 database is created with the utf8mb4 character set: this should allow practically
 # all accented characters to be inserted into tables without a problem.
 #
-# Copyright © Howard Rogers 2019-2026
+# Copyright © Howard Rogers 2019-2027
 # Version 3.39 - 10th December 2026
 #
 # This program is free software: you can redistribute it and/or modify it under the
@@ -47,7 +47,7 @@
 clear() { printf '\033[H\033[2J'; }
 reset() { printf '\033c'; }
 
-PROGVERSION=3.39 COPYRIGHT="2019-2026"
+PROGVERSION=3.39 COPYRIGHT="2019-2027"
 YPOS=6
 LOGFILE="$HOME/giocoso-pro-install.log"
 MANUALURL="https://bbritten.com/giocoso4/manual/tupdates#upgrading_and_updating_giocoso"

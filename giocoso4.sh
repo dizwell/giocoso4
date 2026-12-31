@@ -5,7 +5,7 @@
 # Full documentation is available at:
 # https://bbritten.com/software/giocoso4
 #
-# Copyright © H. Rogers 2019-2026
+# Copyright © H. Rogers 2019-2027
 # Version 4.01 - 31st December 2026 ?
 #
 # This program is free software: you can redistribute it and/or modify it under the
