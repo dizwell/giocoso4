@@ -258,12 +258,12 @@ case $ch in C) ARROW=forward;; D) ARROW=back;; esac
 return 0
 }
 
-# scrub DIRECTION (back or forward): the left or right arrow key was pressed. The music stops and the time played moves back or forward
-# for as long as the key is held down, the track titles changing to suit; when it is let go, the music carries on from there. A tap
-# moves 10 seconds. A key held down moves in steps of 10 seconds, about ten or so a second, then of 30 seconds once it has been held
-# for 2 seconds and of 60 once it has been held for 5. As with J, the play won't be recorded.
+# scrub DIRECTION (back or forward): the left or right arrow key was pressed. A tap is ignored, in case it was an accident: the key has
+# to be held down. The music then stops and the time played moves back or forward for as long as it is held, the track titles changing
+# to suit; when it is let go, the music carries on from there. It moves in steps of 10 seconds, about ten or so a second, then of 30
+# seconds once it has been going for 2 seconds and of 60 once it has been going for 5. As with J, the play won't be recorded.
 function scrub {
-local direction="$1" total=$(( DURATION + ${PLAY_OFFSET:-0} )) position limit step now last=0 held=0 shown ending finished REPLY
+local direction="$1" total=$(( DURATION + ${PLAY_OFFSET:-0} )) position limit step now last=0 held=0 repeats=0 before shown ending finished REPLY
 local at_played at_ending main info
 
 convert_to_secs "$(tail -n 20 "$CONFDIR/txt/playcounter.txt" 2>/dev/null | $GREPPROG -oE '[0-9]+:[0-9]+:[0-9]+' | tail -n 1)"     # The last time ffmpeg gave
@@ -271,14 +271,22 @@ position=$(( ${PLAY_OFFSET:-0} + REPLY - LEADIN )); if [[ $position -lt 0 ]]; th
 limit=$(( total - 10 ))                                            # Always leave the last 10 seconds to play, so that the recording ends as usual
 if [[ $direction == forward && $position -ge $limit ]]; then return; fi
 
+before=${EPOCHREALTIME/[.,]/}                                      # In millionths of a second
+while [[ $repeats -lt 2 ]]; do                                     # A key held down repeats quickly after its initial wait. Until it has, leave the music alone
+  if ! read_arrow 0.7 || [[ $ARROW != "$direction" ]]; then return; fi
+  now=${EPOCHREALTIME/[.,]/}
+  if [[ $(( now - before )) -le 250000 ]]; then repeats=$(( repeats + 1 )); else repeats=0; fi
+  before=$now
+done
+
 at_played=$(tput cup 2 73); at_ending=$(tput cup 3 73); main=$(tput setaf "$MAINTEXT"); info=$(tput setaf "$INFOTEXT")     # Looked up once: this has to be quick
 printf -v finished '%02d:%02d:%02d' $(( total / 3600 )) $(( total % 3600 / 60 )) $(( total % 60 ))
 PID=$(pgrep -f "$FFNAME -stats_period 1"); if [[ -n $PID ]]; then kill -9 $PID 2>/dev/null; wait $PID 2>/dev/null; fi
 
 while true; do
-  now=${EPOCHREALTIME/[.,]/}                                       # In millionths of a second
+  now=${EPOCHREALTIME/[.,]/}
   if [[ -n $direction && $(( now - last )) -ge 75000 ]]; then
-    if [[ $(( now - last )) -gt 250000 ]]; then held=$now; fi      # Too long a gap for a key being held down: this is a new press
+    if [[ $(( now - last )) -gt 250000 ]]; then held=$now; fi      # Too long a gap for a key being held down: this is a new press, a tap to adjust the position
     step=10
     if [[ $(( now - held )) -ge 5000000 ]]; then step=60; elif [[ $(( now - held )) -ge 2000000 ]]; then step=30; fi
     if [[ $direction == forward ]]; then position=$(( position + step )); else position=$(( position - step )); fi
