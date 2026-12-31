@@ -195,11 +195,11 @@ for i in "${!CUE_STARTS[@]}"; do
   while [[ ${#title} -lt 74 ]]; do title+=" "; done                      # All the same length, or dialog would centre the list on the longest
   if [[ $i -eq $next ]]; then tracks+=("$i" "$title" ON); else tracks+=("$i" "$title" OFF); fi
 done
-if [[ $rows -gt 12 ]]; then rows=12; fi
+if [[ $rows -gt 13 ]]; then rows=13; fi
 if [[ -n $THISALBUM ]]; then backtitle+=" : $(fit_text "$THISALBUM" 75)"; fi     # The list hides the playing screen, so say which recording it is for
 tput sgr0
 chosen=$(dialog --keep-tite --no-tags --no-hot-list --default-item "$next" --backtitle "$backtitle" --title " Jump to Track " \
-  --radiolist "\nSelect the track to jump to:" $(( rows + 8 )) 90 "$rows" "${tracks[@]}" 3>&1 1>&2 2>&3)
+  --radiolist " " $(( rows + 7 )) 90 "$rows" "${tracks[@]}" 3>&1 1>&2 2>&3)
 if [[ $? -eq 0 && $chosen =~ ^[0-9]+$ ]]; then JUMPTO=$chosen; fi
 tput sgr0; tput civis
 }
