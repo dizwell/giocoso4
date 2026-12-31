@@ -51,11 +51,11 @@ if [[ $CANCELLED -eq 0 ]]; then
     ARTSQL="1=1"
   fi
 
-  # If a specific composition was requested, handle it
+  # If a specific composition was requested, handle it. As in the full player, the artist and year in the last brackets aren't searched
   # -----------------------------------------------------------------------------
   if [[ ! -z $ALBLIST ]]; then
     ALBLIST=$(echo "$ALBLIST" | $SEDPROG "s/'/\'\'/g" 2>/dev/null | $SEDPROG "s/;//g" 2>/dev/null)
-    ALBSQL="lower(COMPOSITION) like '%${ALBLIST,,}%'"
+    ALBSQL="lower(left(COMPOSITION, char_length(COMPOSITION) - locate('(', reverse(COMPOSITION)))) like '%${ALBLIST,,}%'"
   else
     ALBSQL="1=1"
   fi

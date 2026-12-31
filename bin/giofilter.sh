@@ -41,15 +41,16 @@ else
   ARTSQL="1=1"
 fi
 
-# If a specific composition was requested, handle it
+# If a specific composition was requested, handle it. Only the composition's own name is searched, not the distinguishing
+# artist and year in the last brackets, or "7" would find everything recorded in the 1970s
 # -----------------------------------------------------------------------------
 if [[ ! -z $ALBLIST ]]; then
   ALBLIST=${ALBLIST^^}
   ALBLIST=$(echo "$ALBLIST" | $SEDPROG "s/'/\'\'/g"  2>/dev/null | $SEDPROG "s/;//g" 2>/dev/null)
   if [[ $ALBLISTNEG == "*" ]]; then
-    ALBSQL="lower(COMPOSITION) not like '%${ALBLIST,,}%'"
+    ALBSQL="lower(left(COMPOSITION, char_length(COMPOSITION) - locate('(', reverse(COMPOSITION)))) not like '%${ALBLIST,,}%'"
   else
-    ALBSQL="lower(COMPOSITION) like '%${ALBLIST,,}%'"
+    ALBSQL="lower(left(COMPOSITION, char_length(COMPOSITION) - locate('(', reverse(COMPOSITION)))) like '%${ALBLIST,,}%'"
   fi
 else
    ALBSQL="1=1"
@@ -98,14 +99,15 @@ else
    PERFSQL="1=1"
 fi
 
-# If a specific recording year was submitted, handle it
+# If a specific recording year was submitted, handle it. Only the last brackets are searched, as the composition's own name may
+# contain a year, too: "The Year 1905", for example
 # -----------------------------------------------------------------------------
 NUM='^[0-9]+$'
 if [[ ! -z $RECDATE ]]; then
   if ! [[ $RECDATE =~ $NUM ]] ; then
     RECDATESQL="1=1"
   else
-    RECDATESQL="composition like '%$RECDATE%'"
+    RECDATESQL="substring_index(composition, '(', -1) like '%$RECDATE%'"
   fi
 else
   RECDATESQL="1=1"
