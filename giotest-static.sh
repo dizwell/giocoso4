@@ -311,7 +311,7 @@ function check_variables {
   } | sort -u > "$assigned"
   # Supplied from outside the scripts: the shell, the environment, the configuration file and programvariables.txt
   local ext="HOME PATH PWD OLDPWD USER LOGNAME SHELL TERM LANG DISPLAY TMPDIR HOSTNAME IFS OSTYPE MACHTYPE HOSTTYPE
-    BASH BASHPID BASH_VERSION BASH_SOURCE BASH_REMATCH PIPESTATUS FUNCNAME RANDOM SECONDS LINENO OPTARG OPTIND REPLY UID EUID
+    BASH BASHPID BASH_VERSION BASH_SOURCE BASH_REMATCH EPOCHREALTIME PIPESTATUS FUNCNAME RANDOM SECONDS LINENO OPTARG OPTIND REPLY UID EUID
     LC_ALL LC_CTYPE LC_NUMERIC BROWSER PULSE_SERVER DIALOGRC DIALOGOPTS XDG_RUNTIME_DIR COLUMNS LINES
     ID_LIKE Status"                                    # From /etc/os-release, and a dpkg-query field name (not a Bash variable at all)
   local cfg="$TMP/cfg.txt"
