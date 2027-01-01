@@ -1358,6 +1358,7 @@ INSERT IGNORE INTO `global_phonemes` VALUES
 ('Choral and Orchestral Works 4',NULL,'Choral and Orchestral Works 4'),
 ('Choral Cantata No. 2',NULL,'Choral Cantata No. 2'),
 ('Choral Dances from \'Gloriana\'',NULL,'Choral Dances from \'Gloriana\''),
+('Choral Dances from Gloriana',NULL,NULL),
 ('Choral Fantasia',NULL,'Choral Fantasia'),
 ('Choral Fantasy',NULL,'Choral Fantasy'),
 ('Choral Hymns from the Rig Veda',NULL,'Choral Hymns from the Rig Veda'),
